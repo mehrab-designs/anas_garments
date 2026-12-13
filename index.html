@@ -39,7 +39,7 @@ body.admin-route #adminModal .modalbox {width:min(1100px,100%);max-width:1100px;
   <div class="navactions"><a class="ownerlink" href="#" onclick="openAdmin();return false">Owner Login</a><button class="iconbtn" aria-label="Shopping cart" onclick="openCart()">🛍 <span id="cartCount">0</span></button><button class="iconbtn mobilemenu" onclick="document.getElementById('products').scrollIntoView()">☰</button></div>
 </div></header>
 <main id="home">
-<section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">The new season collection</div><h1 class="serif">Style that feels<br><i>like you.</i></h1><p>Discover thoughtfully selected ladies' suits, graceful prints and beautiful details. Find your next favourite look at Anas Garments.</p><div class="hero-actions"><a class="btn primary" href="#products">Explore collection →</a><a class="btn" href="#about">Our story</a></div><div class="trustrow"><span>Easy ordering</span><span>Cash on Delivery</span><span>Personal service</span></div></div><div class="hero-photo"><img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85" alt="Elegant fashion collection" onerror="this.style.display='none'"><div class="hero-note">Made for your moments.</div></div></div></section>
+<section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">The new season collection</div><h1 class="serif">Style that feels<br><i>like you.</i></h1><p>Discover thoughtfully selected ladies' suits, graceful prints and beautiful details. Find your next favourite look at Anas Garments.</p><div class="hero-actions"><a class="btn primary" href="#products">Explore collection →</a><a class="btn" href="#about">Our story</a></div><div class="trustrow"><span>Easy ordering</span><span>Cash on Delivery</span><span>Personal service</span></div></div><div class="hero-photo"><img id="heroMainImage" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85" alt="Elegant fashion collection" onerror="this.style.display='none'"><div class="hero-note">Made for your moments.</div></div></div></section>
 <section class="section" id="collections"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Find your style</div><h2>Shop by collection</h2></div><p>Beautiful choices for everyday and special occasions.</p></div><div class="categories" id="categoryTiles"></div></div></section>
 <section class="section" id="products"><div class="wrap"><div class="section-head"><div><div class="eyebrow">The Anas Garments edit</div><h2>Our collection</h2></div><p id="productCount">Explore the latest designs.</p></div><div class="toolbar"><input class="search" id="searchInput" placeholder="Search suits, fabric or product code..." oninput="renderProducts()"><select id="sortSelect" onchange="renderProducts()"><option value="featured">Featured</option><option value="newest">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div><div class="chips" id="categoryChips"></div><div class="products" id="productGrid"></div></div></section>
 <section class="section"><div class="wrap"><div class="banner"><div><div class="eyebrow">A little something special</div><h2>Find a look you'll love.</h2><p>Browse the collection and order directly from the comfort of home.</p></div><a class="btn primary" href="#products">Shop the collection →</a></div></div></section>
@@ -50,9 +50,9 @@ body.admin-route #adminModal .modalbox {width:min(1100px,100%);max-width:1100px;
 <div class="overlay" id="overlay" onclick="closePanels()"></div>
 <aside class="panel" id="cartPanel"><div class="panelhead"><h2 class="serif">Your shopping bag</h2><button class="close" onclick="closePanels()">×</button></div><div class="panelbody" id="cartItems"></div><div class="panelfoot"><div class="totalrow"><span>Subtotal</span><b id="cartSubtotal">Rs. 0</b></div><div class="totalrow"><span>Delivery</span><span>Confirmed by shop</span></div><button class="btn primary" style="width:100%;margin-top:12px" onclick="openCheckout()">Continue to checkout</button></div></aside>
 <div class="modal" id="productModal"><div class="modalbox"><div class="modalhead"><span class="eyebrow">Product details</span><button class="close" onclick="hideModal('productModal')">×</button></div><div id="productDetail"></div></div></div>
-<div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Almost yours</div><h2 class="serif">Complete your order</h2></div><button class="close" onclick="hideModal('checkoutModal')">×</button></div><div class="notice">Please enter a reachable phone number and a complete delivery address. The shop will contact you to confirm availability and delivery charges.</div><form id="checkoutForm" onsubmit="submitOrder(event)"><div class="formgrid"><div class="field"><label>Full name *</label><input name="name" required maxlength="80"></div><div class="field"><label>Phone number *</label><input name="phone" required type="tel" placeholder="03XX XXXXXXX"></div><div class="field"><label>City *</label><input name="city" required value="Tando Adam"></div><div class="field"><label>Payment method</label><select name="payment"><option>Cash on Delivery</option><option>Bank transfer (confirm with shop)</option><option>Easypaisa (confirm with shop)</option><option>JazzCash (confirm with shop)</option></select></div></div><div class="field"><label>Complete delivery address *</label><textarea name="address" required maxlength="500" placeholder="House number, street, area, city"></textarea></div><div class="field"><label>Order notes (optional)</label><textarea name="notes" maxlength="300" placeholder="Any size, colour or delivery instructions"></textarea></div><div id="checkoutSummary" class="notice"></div><button class="btn primary" style="width:100%" type="submit">Place order</button></form></div></div>
+<div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Almost yours</div><h2 class="serif">Complete your order</h2></div><button class="close" onclick="hideModal('checkoutModal')">×</button></div><div class="notice">Please enter a reachable phone number and a complete delivery address. The shop will contact you to confirm availability and delivery charges.</div><form id="checkoutForm" onsubmit="submitOrder(event)"><div class="formgrid"><div class="field"><label>Full name *</label><input name="name" required maxlength="80"></div><div class="field"><label>Phone number *</label><input name="phone" required type="tel" placeholder="03XX XXXXXXX"></div><div class="field"><label>City *</label><input name="city" required value="Tando Adam"></div><div class="field"><label>Payment method</label><select name="payment"><option>Cash on Delivery</option><option>Easypaisa (confirm with shop)</option><option>JazzCash (confirm with shop)</option></select></div></div><div class="field"><label>Complete delivery address *</label><textarea name="address" required maxlength="500" placeholder="House number, street, area, city"></textarea></div><div class="field"><label>Order notes (optional)</label><textarea name="notes" maxlength="300" placeholder="Any size, colour or delivery instructions"></textarea></div><div id="checkoutSummary" class="notice"></div><button class="btn primary" style="width:100%" type="submit">Place order</button></form></div></div>
 <div class="modal" id="adminModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Store management</div><h2 class="serif">Owner dashboard</h2></div><button class="close" aria-label="Close admin" onclick="if(document.body.classList.contains('admin-route')){window.location.href='/'}else{hideModal('adminModal')}">×</button></div><div id="adminContent"></div></div></div>
-<div class="modal" id="successModal"><div class="modalbox" style="max-width:500px;text-align:center"><div style="font-size:42px">✓</div><h2 class="serif">Order received!</h2><p id="successText" class="muted"></p><p class="notice">This demo saves orders only in this browser. Contact the shop to confirm your order.</p><button class="btn primary" onclick="hideModal('successModal');closePanels()" style="width:100%">Continue shopping</button></div></div>
+<div class="modal" id="successModal"><div class="modalbox" style="max-width:500px;text-align:center"><div style="font-size:42px">✓</div><h2 class="serif">Order received!</h2><p id="successText" class="muted"></p><p class="notice">Your order has been saved. WhatsApp will open so you can send the order details to the shop. The shop will contact you to confirm it.</p><button class="btn primary" onclick="hideModal('successModal');closePanels()" style="width:100%">Continue shopping</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -143,7 +143,66 @@ function removeCart(id){cart=cart.filter(x=>x.id!==id);save();renderCart()}
 function openCart(){document.getElementById("overlay").classList.add("show");document.getElementById("cartPanel").classList.add("open");renderCart()}
 function closePanels(){document.getElementById("overlay").classList.remove("show");document.getElementById("cartPanel").classList.remove("open")}
 function openCheckout(){if(!cart.length)return toast("Add a product to your bag first.");closePanels();let total=cart.reduce((n,i)=>{let p=products.find(x=>x.id===i.id);return n+(p?p.price*i.qty:0)},0);document.getElementById("checkoutSummary").textContent=`${cart.reduce((n,i)=>n+i.qty,0)} item(s) · Subtotal ${money(total)} · Delivery charges will be confirmed by the shop.`;showModal("checkoutModal")}
-function submitOrder(e){e.preventDefault();let f=new FormData(e.target),items=cart.map(i=>{let p=products.find(x=>x.id===i.id);return p?{id:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean);if(!items.length)return toast("Your bag is empty.");let order={id:"AN"+Date.now().toString().slice(-8),date:new Date().toLocaleString(),name:f.get("name"),phone:f.get("phone"),city:f.get("city"),address:f.get("address"),payment:f.get("payment"),notes:f.get("notes"),items,total:items.reduce((n,i)=>n+i.price*i.qty,0),status:"Pending"};orders.unshift(order);items.forEach(i=>{let p=products.find(x=>x.id===i.id);if(p)p.stock=Math.max(0,p.stock-i.qty)});cart=[];save();renderCart();renderProducts();hideModal("checkoutModal");document.getElementById("successText").textContent=`Your reference number is ${order.id}. Your order total is ${money(order.total)}. The shop should contact you to confirm it.`;showModal("successModal");if(shopSettings.whatsapp)sendOrderWhatsApp(order)}
+async function submitOrder(e){
+  e.preventDefault();
+  const form=e.target;
+  const f=new FormData(form);
+  const items=cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?{product_id:p.dbId,code:p.id,name:p.name,price:p.price,qty:i.qty}:null}).filter(Boolean);
+  if(!items.length)return toast("Your bag is empty.");
+  if(items.some(i=>!i.product_id))return toast("A product is missing its online database ID. Refresh the store and try again.");
+  const submitButton=form.querySelector('button[type="submit"]');
+  submitButton.disabled=true;submitButton.textContent="Saving your order...";
+  // Open a blank tab during the click gesture so the browser does not block WhatsApp after the database request.
+  const waWindow=window.open("about:blank","_blank");
+  try{
+    const paymentRaw=String(f.get("payment")||"Cash on Delivery");
+    const paymentMethod=paymentRaw.toLowerCase().includes("easypaisa")?"Easypaisa":paymentRaw.toLowerCase().includes("jazzcash")?"JazzCash":"COD";
+    const rpcItems=items.map(i=>({product_id:i.product_id,quantity:i.qty}));
+    const {data:orderResult,error}=await supabaseClient.rpc("create_guest_order",{
+      p_customer_name:String(f.get("name")||"").trim(),
+      p_phone:String(f.get("phone")||"").trim(),
+      p_city:String(f.get("city")||"").trim(),
+      p_address:String(f.get("address")||"").trim(),
+      p_payment_method:paymentMethod,
+      p_notes:String(f.get("notes")||"").trim(),
+      p_items:rpcItems
+    });
+    if(error)throw error;
+    const order={id:String(orderResult?.id||""),name:String(f.get("name")||"").trim(),phone:String(f.get("phone")||"").trim(),city:String(f.get("city")||"").trim(),address:String(f.get("address")||"").trim(),payment:paymentRaw,notes:String(f.get("notes")||"").trim(),items,total:Number(orderResult?.total_amount||0)};
+    const shortId=order.id.replace(/-/g,"").slice(-8).toUpperCase();
+    cart=[];save();
+    await loadSupabaseProducts();
+    renderCart();
+    hideModal("checkoutModal");
+    document.getElementById("successText").textContent=`Your order reference is AG-${shortId}. Total: ${money(order.total)}. Please send the WhatsApp message to notify the shop.`;
+    showModal("successModal");
+    const message=`NEW ORDER - ANAS GARMENTS
+Order ID: AG-${shortId}
+Customer: ${order.name}
+Phone: ${order.phone}
+City: ${order.city}
+Address: ${order.address}
+Payment: ${order.payment}
+
+Items:
+${items.map(i=>`Code: ${i.code} | ${i.name} | Qty: ${i.qty} | ${money(i.price)} each`).join("\n")}
+
+Total: ${money(order.total)}
+Notes: ${order.notes||"None"}
+
+Please confirm this order.`;
+    const url=waUrl(message);
+    if(waWindow&&url)waWindow.location.href=url;
+    else if(waWindow)waWindow.close();
+    else if(url)toast("Order saved. Your browser blocked the WhatsApp pop-up. Use the WhatsApp button to contact the shop.");
+  }catch(err){
+    if(waWindow)waWindow.close();
+    console.error("Guest order failed:",err);
+    toast("Order could not be saved: "+(err.message||"Please try again."));
+  }finally{
+    submitButton.disabled=false;submitButton.textContent="Place order";
+  }
+}
 function waUrl(message){let n=(shopSettings.whatsapp||"923142853063").replace(/\D/g,"");if(!n){toast("Shop WhatsApp number has not been configured yet.");return null}return "https://wa.me/"+n+"?text="+encodeURIComponent(message)}
 function contactWhatsApp(){let url=waUrl("Assalam-o-Alaikum, I would like to ask about your ladies clothing collection.");if(url)window.open(url,"_blank")}
 function orderSingleWhatsApp(id){let p=products.find(x=>x.id===id);if(!p)return;let url=waUrl(`Assalam-o-Alaikum, I am interested in ${p.name} (Code: ${p.id}), price ${money(p.price)}. Please confirm availability.`);if(url)window.open(url,"_blank")}
@@ -225,6 +284,7 @@ function renderAdmin(){
     <div class="admin-tabs">
       <button class="${adminTab==="products"?"active":""}" onclick="adminTab='products';renderAdmin()">Products</button>
       <button class="${adminTab==="orders"?"active":""}" onclick="adminTab='orders';renderAdmin()">Orders</button>
+      <button class="${adminTab==="settings"?"active":""}" onclick="adminTab='settings';renderAdmin()">Store settings</button>
     </div>
     <div id="adminPanel"></div>`;
   const panel=document.getElementById("adminPanel");
@@ -233,10 +293,58 @@ function renderAdmin(){
       <div class="admin-row"><div><b>${safe(p.name)}</b><small>${safe(p.id)} · ${money(p.price)} · Stock ${p.stock}</small></div>
       <div><button class="chip" onclick="editProduct('${safe(p.id)}')">Edit</button>
       <button class="chip" onclick="deleteProduct('${safe(p.id)}')">Delete</button></div></div>`).join("") || '<div class="empty">No products in Supabase yet. Add your first product above.</div>'}</div>`;
-  }else{
-    panel.innerHTML='<div class="notice">Online order management is not connected yet. We must build secure order submission and server-side validation before showing or updating real customer orders here.</div>';
+  }else if(adminTab==="orders"){
+    panel.innerHTML='<div class="notice">Loading customer orders...</div>';
+    loadAdminOrders();
+  }else if(adminTab==="settings"){
+    panel.innerHTML=adminStoreSettingsForm();
+    loadAdminStoreSettings();
   }
 }
+async function loadAdminOrders(){
+  const panel=document.getElementById("adminPanel");
+  try{
+    const {data:ordersData,error}=await supabaseClient.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    if(!ordersData||!ordersData.length){panel.innerHTML='<div class="empty">No customer orders yet.</div>';return;}
+    const ids=ordersData.map(o=>o.id);
+    const {data:itemRows,error:itemError}=await supabaseClient.from("order_items").select("*").in("order_id",ids);
+    if(itemError)throw itemError;
+    const grouped={};(itemRows||[]).forEach(i=>(grouped[i.order_id]??=[]).push(i));
+    panel.innerHTML=`<div class="notice">Showing the latest ${ordersData.length} orders. WhatsApp messages are customer-sent notifications, not proof of confirmation.</div><div class="admin-list">${ordersData.map(o=>{
+      const its=grouped[o.id]||[];const status=o.order_status||"new";
+      return `<div class="admin-row" style="display:block;padding:16px;margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Order AG-${String(o.id).replace(/-/g,"").slice(-8).toUpperCase()}</b><small>${new Date(o.created_at).toLocaleString()} · ${safe(o.customer_name||"Customer")} · ${safe(o.phone||"")}</small></div><b>${money(o.total_amount)}</b></div><p class="muted" style="margin:8px 0">${safe(o.city||"")} · ${safe(o.address||"")} · Payment: ${safe(o.payment_method||"COD")}</p><div style="font-size:13px;margin:8px 0">${its.map(i=>`${safe(i.product_name)} × ${i.quantity} (${money(i.subtotal)})`).join("<br>")||"No item details"}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Status</label><select id="orderStatus-${safe(o.id)}"><option value="new" ${status==="new"?"selected":""}>New</option><option value="confirmed" ${status==="confirmed"?"selected":""}>Confirmed</option><option value="processing" ${status==="processing"?"selected":""}>Processing</option><option value="shipped" ${status==="shipped"?"selected":""}>Shipped</option><option value="delivered" ${status==="delivered"?"selected":""}>Delivered</option><option value="cancelled" ${status==="cancelled"?"selected":""}>Cancelled</option></select><button class="chip" onclick="updateOrderStatus('${safe(o.id)}')">Save status</button><button class="chip" onclick="contactOrderWhatsApp('${safe(o.phone||"") }','${safe(o.id)}')">WhatsApp customer</button></div></div>`;
+    }).join("")}</div>`;
+  }catch(err){panel.innerHTML=`<div class="notice">Could not load orders: ${safe(err.message||err)}. Check the SQL setup and admin table permissions.</div>`;}
+}
+async function updateOrderStatus(id){
+  const select=document.getElementById("orderStatus-"+id);if(!select)return;
+  const {error}=await supabaseClient.rpc("admin_update_order_status",{p_order_id:id,p_status:select.value});
+  if(error){toast("Could not update status: "+error.message);return;}
+  toast("Order status updated.");
+  loadAdminOrders();
+}
+function contactOrderWhatsApp(phone,id){const n=String(phone||"").replace(/\D/g,"");const msg=`Assalam-o-Alaikum. This is Anas Garments regarding your order AG-${String(id).replace(/-/g,"").slice(-8).toUpperCase()}. Please contact us to confirm the details.`;const url=n?`https://wa.me/${n}?text=${encodeURIComponent(msg)}`:null;if(url)window.open(url,"_blank");else toast("Customer phone number is unavailable.");}
+function adminStoreSettingsForm(){return `<h3 class="serif">Homepage banner image</h3><p class="muted">Upload a new image to replace the large image on the homepage. This change is shared with every visitor.</p><div class="field"><label>Current banner image</label><img id="adminHeroPreview" src="" alt="Current homepage banner" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;background:#eee"></div><form onsubmit="saveHeroImage(event)"><div class="field"><label>Choose new homepage image</label><input name="heroFile" type="file" accept="image/jpeg,image/png,image/webp" required></div><small class="muted">JPG, PNG or WebP. Maximum 5 MB.</small><button class="btn primary" type="submit">Save homepage image</button></form>`;}
+async function loadAdminStoreSettings(){
+  const {data,error}=await supabaseClient.from("store_settings").select("hero_image_url").eq("id",true).maybeSingle();
+  if(error){toast("Could not load homepage settings: "+error.message);return;}
+  const url=data?.hero_image_url||document.getElementById("heroMainImage")?.src||"";
+  const preview=document.getElementById("adminHeroPreview");if(preview)preview.src=url;
+}
+async function loadPublicStoreSettings(){
+  try{const {data,error}=await supabaseClient.from("store_settings").select("hero_image_url").eq("id",true).maybeSingle();if(error)throw error;if(data?.hero_image_url){const img=document.getElementById("heroMainImage");if(img)img.src=data.hero_image_url;}}
+  catch(err){console.warn("Homepage settings unavailable:",err.message||err);}
+}
+async function saveHeroImage(e){
+  e.preventDefault();const form=e.target;const file=form.elements.heroFile.files?.[0];const btn=form.querySelector('button[type="submit"]');if(!file)return;
+  if(file.size>5*1024*1024)return toast("Image must be 5 MB or smaller.");
+  btn.disabled=true;btn.textContent="Uploading image...";
+  try{const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=`homepage/${crypto.randomUUID()}.${ext}`;const {error:uploadError}=await supabaseClient.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {data:publicData}=supabaseClient.storage.from("product-images").getPublicUrl(path);const {error:saveError}=await supabaseClient.from("store_settings").upsert({id:true,hero_image_url:publicData.publicUrl,updated_at:new Date().toISOString()},{onConflict:"id"});if(saveError)throw saveError;const img=document.getElementById("heroMainImage");if(img)img.src=publicData.publicUrl;const preview=document.getElementById("adminHeroPreview");if(preview)preview.src=publicData.publicUrl;toast("Homepage image updated for all visitors.");form.reset();}
+  catch(err){toast("Image update failed: "+(err.message||err));}
+  finally{btn.disabled=false;btn.textContent="Save homepage image";}
+}
+
 function adminProductForm(p={}){return`<h3 class="serif">${p.id?"Edit product":"Add a product"}</h3><form id="productForm" onsubmit="saveProduct(event)"><input type="hidden" name="oldId" value="${safe(p.id||"")}"><div class="formgrid"><div class="field"><label>Product code *</label><input name="id" required value="${safe(p.id||"")}" placeholder="AF007"></div><div class="field"><label>Product name *</label><input name="name" required value="${safe(p.name||"")}"></div><div class="field"><label>Category *</label><select name="category">${CATEGORIES.filter(x=>x!=="All").map(c=>`<option ${p.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="field"><label>Fabric</label><input name="fabric" value="${safe(p.fabric||"")}"></div><div class="field"><label>Suit type</label><select name="type">${["2-Piece","3-Piece","Stitched","Unstitched","Other"].map(x=>`<option ${p.type===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Price (PKR) *</label><input name="price" type="number" min="0" required value="${safe(p.price??"")}"></div><div class="field"><label>Old price (optional)</label><input name="oldPrice" type="number" min="0" value="${safe(p.oldPrice||"")}"></div><div class="field"><label>Stock quantity</label><input name="stock" type="number" min="0" value="${safe(p.stock??0)}"></div></div><div class="field"><label>Product image URL</label><input name="image" value="${safe(p.image||"")}" placeholder="https://..."></div><div class="field"><label>Or upload image to Supabase Storage</label><input id="imageUpload" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG, PNG or WebP. Maximum 5 MB.</small></div><div class="field"><label>Short description</label><textarea name="description">${safe(p.description||"")}</textarea></div><div class="field"><label>Badge / tag</label><input name="tag" value="${safe(p.tag||"New")}"></div><button class="btn primary" type="submit">Save product</button> <button class="btn" type="button" onclick="adminTab='products';renderAdmin()">Clear</button></form>`}
 async function getOrCreateCategoryId(categoryName){
   const {data:found,error:findError}=await supabaseClient.from("categories").select("id").eq("name",categoryName).maybeSingle();
@@ -307,6 +415,7 @@ function exportProducts(){downloadFile("anas-garments-products.json",JSON.string
 function downloadFile(name,data,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();renderProducts();renderCart();
 loadSupabaseProducts();
+loadPublicStoreSettings();
 if(window.location.pathname.replace(/\/+$/,"")==="/admin"){
   document.body.classList.add("admin-route");
   openAdmin();
