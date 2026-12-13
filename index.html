@@ -72,7 +72,8 @@ const DEFAULT_PRODUCTS=[
 ];
 const CATEGORIES=["All","Unstitched","Stitched","Lawn","Cotton","Chiffon","Embroidered","Casual Wear","Formal Wear","Party Wear"];
 const ICONS={"All":"✧","Unstitched":"🧵","Stitched":"👗","Lawn":"🌿","Cotton":"☁️","Chiffon":"🌸","Embroidered":"✿","Casual Wear":"☀️","Formal Wear":"✨","Party Wear":"💎"};
-let products=load("af_products",DEFAULT_PRODUCTS),cart=load("af_cart",[]),orders=load("af_orders",[]),activeCategory="All";
+// Products always come from Supabase. Do not fall back to old browser demo data.
+let products=[],cart=load("af_cart",[]),orders=load("af_orders",[]),activeCategory="All";
 
 async function loadSupabaseProducts(){
   try{
@@ -115,7 +116,11 @@ async function loadSupabaseProducts(){
     console.info(`Loaded ${products.length} active products from Supabase.`);
   }catch(err){
     console.error("Supabase product loading failed:",err);
-    toast("Could not load online products. Check Supabase table permissions and column names.");
+    // Never leave stale local/demo products visible when the online request fails.
+    products=[];
+    renderProducts();
+    renderCart();
+    toast("Could not load online products: "+(err.message||"Check Supabase permissions and columns."));
   }
 }
 
