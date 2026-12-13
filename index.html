@@ -39,7 +39,14 @@
 <div class="modal" id="adminModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Store management</div><h2 class="serif">Owner dashboard</h2></div><button class="close" onclick="hideModal('adminModal')">×</button></div><div id="adminContent"></div></div></div>
 <div class="modal" id="successModal"><div class="modalbox" style="max-width:500px;text-align:center"><div style="font-size:42px">✓</div><h2 class="serif">Order received!</h2><p id="successText" class="muted"></p><p class="notice">This demo saves orders only in this browser. Contact the shop to confirm your order.</p><button class="btn primary" onclick="hideModal('successModal');closePanels()" style="width:100%">Continue shopping</button></div></div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// SUPABASE CONNECTION: replace both placeholders with your project's URL and Publishable key.
+// Never put the Supabase Secret key in this file.
+const SUPABASE_URL = "https://wcqdncdnciwsrriezuth.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_l43jGUOK1aaYRB9v8LubRw_09VvQOxI";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const DEFAULT_PRODUCTS=[
 {id:"AF001",name:"Printed Lawn 3-Piece Suit",category:"Lawn",fabric:"Lawn",type:"3-Piece",price:4250,oldPrice:4800,stock:8,tag:"Bestseller",description:"A graceful printed lawn suit for everyday elegance. Please confirm exact colour and availability with the shop.",image:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80",created:Date.now()-5000},
 {id:"AF002",name:"Embroidered Formal Suit",category:"Formal Wear",fabric:"Chiffon",type:"3-Piece",price:7800,oldPrice:0,stock:4,tag:"Formal",description:"An elegant formal look with embroidered detailing. Ask the shop for current fabric and finishing details.",image:"https://images.unsplash.com/photo-1583391733958-6c78276477e1?auto=format&fit=crop&w=800&q=80",created:Date.now()-4000},
@@ -51,6 +58,49 @@ const DEFAULT_PRODUCTS=[
 const CATEGORIES=["All","Unstitched","Stitched","Lawn","Cotton","Chiffon","Embroidered","Casual Wear","Formal Wear","Party Wear"];
 const ICONS={"All":"✧","Unstitched":"🧵","Stitched":"👗","Lawn":"🌿","Cotton":"☁️","Chiffon":"🌸","Embroidered":"✿","Casual Wear":"☀️","Formal Wear":"✨","Party Wear":"💎"};
 let products=load("af_products",DEFAULT_PRODUCTS),cart=load("af_cart",[]),orders=load("af_orders",[]),activeCategory="All";
+
+async function loadSupabaseProducts(){
+  try{
+    const {data:rows,error}=await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("is_active",true)
+      .order("created_at",{ascending:false});
+    if(error) throw error;
+
+    if(!rows || rows.length===0){
+      console.info("Supabase connected. No active products are in the database yet; showing demo products.");
+      return;
+    }
+
+    const {data:cats,error:catError}=await supabaseClient.from("categories").select("id,name");
+    if(catError) throw catError;
+    const categoryNames=Object.fromEntries((cats||[]).map(c=>[c.id,c.name]));
+
+    products=rows.map(p=>({
+      id:p.sku || p.id,
+      dbId:p.id,
+      name:p.name || "Untitled product",
+      category:categoryNames[p.category_id] || "Unstitched",
+      fabric:p.fabric || "",
+      type:p.type || "Suit",
+      price:Number(p.sale_price ?? p.price ?? 0),
+      oldPrice:p.sale_price && Number(p.sale_price)<Number(p.price) ? Number(p.price) : 0,
+      stock:Number(p.stock ?? 0),
+      tag:p.tag || "New",
+      description:p.description || "",
+      image:p.image_url || "https://placehold.co/600x750/f2e8dc/6e5644?text=Anas+Garments",
+      created:p.created_at ? new Date(p.created_at).getTime() : Date.now()
+    }));
+    renderProducts();
+    renderCart();
+    console.info(`Loaded ${products.length} active products from Supabase.`);
+  }catch(err){
+    console.error("Supabase product loading failed:",err);
+    toast("Could not load online products. Check Supabase table permissions and column names.");
+  }
+}
+
 let shopSettings=load("af_settings",{whatsapp:"923142853063",deliveryNote:"Delivery charges and availability are confirmed by the shop.",adminPin:"1234"});
 function load(k,fallback){try{let v=JSON.parse(localStorage.getItem(k));return v??fallback}catch(e){return fallback}}
 function save(){localStorage.setItem("af_products",JSON.stringify(products));localStorage.setItem("af_cart",JSON.stringify(cart));localStorage.setItem("af_orders",JSON.stringify(orders));localStorage.setItem("af_settings",JSON.stringify(shopSettings))}
@@ -89,6 +139,7 @@ function exportOrders(){let rows=[["Order ID","Date","Name","Phone","City","Addr
 function exportProducts(){downloadFile("anas-garments-products.json",JSON.stringify(products,null,2),"application/json")}
 function downloadFile(name,data,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();renderProducts();renderCart();
+loadSupabaseProducts();
 </script>
 </body>
 </html>
