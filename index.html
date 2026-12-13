@@ -69,7 +69,10 @@ async function loadSupabaseProducts(){
     if(error) throw error;
 
     if(!rows || rows.length===0){
-      console.info("Supabase connected. No active products are in the database yet; showing demo products.");
+      products=[];
+      renderProducts();
+      renderCart();
+      console.info("Supabase connected. No active products are in the database yet.");
       return;
     }
 
@@ -125,14 +128,141 @@ function waUrl(message){let n=(shopSettings.whatsapp||"923142853063").replace(/\
 function contactWhatsApp(){let url=waUrl("Assalam-o-Alaikum, I would like to ask about your ladies clothing collection.");if(url)window.open(url,"_blank")}
 function orderSingleWhatsApp(id){let p=products.find(x=>x.id===id);if(!p)return;let url=waUrl(`Assalam-o-Alaikum, I am interested in ${p.name} (Code: ${p.id}), price ${money(p.price)}. Please confirm availability.`);if(url)window.open(url,"_blank")}
 function sendOrderWhatsApp(o){let msg=`New website order ${o.id}\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city}\nAddress: ${o.address}\nPayment: ${o.payment}\nItems:\n${o.items.map(i=>`${i.name} x${i.qty} - ${money(i.price*i.qty)}`).join("\n")}\nTotal: ${money(o.total)}\nNotes: ${o.notes||"None"}`;let url=waUrl(msg);if(url)window.open(url,"_blank")}
-function openAdmin(){let pin=prompt("Enter owner PIN to open the demo dashboard:");if(pin===null)return;if(pin!==shopSettings.adminPin){toast("Incorrect PIN.");return}renderAdmin();showModal("adminModal")}
 let adminTab="products";
-function renderAdmin(){let root=document.getElementById("adminContent");root.innerHTML=`<div class="notice">Demo dashboard: data is stored in this browser only. Set up a secure backend before taking real customer orders.</div><div class="admin-tabs"><button class="${adminTab==="products"?"active":""}" onclick="adminTab='products';renderAdmin()">Products</button><button class="${adminTab==="orders"?"active":""}" onclick="adminTab='orders';renderAdmin()">Orders (${orders.length})</button><button class="${adminTab==="settings"?"active":""}" onclick="adminTab='settings';renderAdmin()">Settings</button></div><div id="adminPanel"></div>`;let panel=document.getElementById("adminPanel");if(adminTab==="products")panel.innerHTML=adminProductForm()+`<h3 class="serif">Current products</h3><div class="admin-list">${products.map(p=>`<div class="admin-row"><div><b>${safe(p.name)}</b><small>${safe(p.id)} · ${money(p.price)} · Stock ${p.stock}</small></div><div><button class="chip" onclick="editProduct('${p.id}')">Edit</button> <button class="chip" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join("")}</div>`;if(adminTab==="orders")panel.innerHTML=orders.length?`<div class="admin-list">${orders.map(o=>`<div class="admin-row"><div><b>${safe(o.id)} · ${safe(o.name)}</b><small>${safe(o.phone)} · ${safe(o.city)} · ${money(o.total)} · ${safe(o.status)}</small><small>${o.items.map(i=>safe(i.name)+" ×"+i.qty).join(", ")}</small></div><select onchange="updateOrder('${o.id}',this.value)"><option ${o.status==="Pending"?"selected":""}>Pending</option><option ${o.status==="Confirmed"?"selected":""}>Confirmed</option><option ${o.status==="Processing"?"selected":""}>Processing</option><option ${o.status==="Shipped"?"selected":""}>Shipped</option><option ${o.status==="Delivered"?"selected":""}>Delivered</option><option ${o.status==="Cancelled"?"selected":""}>Cancelled</option></select></div>`).join("")}</div>`:`<div class="empty">No orders have been placed in this browser yet.</div>`;if(adminTab==="settings")panel.innerHTML=`<div class="field"><label>Shop WhatsApp number (international format)</label><input id="settingWa" placeholder="92XXXXXXXXXX" value="${safe(shopSettings.whatsapp)}"></div><div class="field"><label>New demo admin PIN</label><input id="settingPin" type="password" placeholder="Enter a new PIN"></div><div class="notice">Use the full country code without +, spaces or dashes. Example format for Pakistan: 92 followed by the mobile number. This demo PIN is not secure authentication.</div><button class="btn primary" onclick="saveSettings()">Save settings</button><button class="btn" style="margin-left:8px" onclick="exportOrders()">Export orders CSV</button><button class="btn" style="margin:8px 0" onclick="exportProducts()">Export products JSON</button>`}
-function adminProductForm(p={}){return`<h3 class="serif">${p.id?"Edit product":"Add a product"}</h3><form id="productForm" onsubmit="saveProduct(event)"><input type="hidden" name="oldId" value="${safe(p.id||"")}"><div class="formgrid"><div class="field"><label>Product code *</label><input name="id" required value="${safe(p.id||"")}" placeholder="AF007"></div><div class="field"><label>Product name *</label><input name="name" required value="${safe(p.name||"")}"></div><div class="field"><label>Category *</label><select name="category">${CATEGORIES.filter(x=>x!=="All").map(c=>`<option ${p.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="field"><label>Fabric</label><input name="fabric" value="${safe(p.fabric||"")}"></div><div class="field"><label>Suit type</label><select name="type">${["2-Piece","3-Piece","Stitched","Unstitched","Other"].map(x=>`<option ${p.type===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Price (PKR) *</label><input name="price" type="number" min="0" required value="${safe(p.price??"")}"></div><div class="field"><label>Old price (optional)</label><input name="oldPrice" type="number" min="0" value="${safe(p.oldPrice||"")}"></div><div class="field"><label>Stock quantity</label><input name="stock" type="number" min="0" value="${safe(p.stock??0)}"></div></div><div class="field"><label>Product image URL</label><input name="image" value="${safe(p.image||"")}" placeholder="https://..."></div><div class="field"><label>Or upload image from this device</label><input id="imageUpload" type="file" accept="image/*" onchange="previewUpload(event)"><small class="muted">Small compressed images work best. Browser storage has limited space.</small><input type="hidden" name="uploadedImage" id="uploadedImage"></div><div class="field"><label>Short description</label><textarea name="description">${safe(p.description||"")}</textarea></div><div class="field"><label>Badge / tag</label><input name="tag" value="${safe(p.tag||"New")}"></div><button class="btn primary" type="submit">Save product</button> <button class="btn" type="button" onclick="adminTab='products';renderAdmin()">Clear</button></form>`}
-function previewUpload(e){let file=e.target.files[0];if(!file)return;if(file.size>1200000){toast("Please choose an image under 1.2 MB for this browser demo.");e.target.value="";return}let r=new FileReader();r.onload=()=>document.getElementById("uploadedImage").value=r.result;r.readAsDataURL(file)}
-function saveProduct(e){e.preventDefault();let f=new FormData(e.target),old=f.get("oldId"),id=f.get("id").trim();if(products.some(p=>p.id===id&&p.id!==old))return toast("That product code already exists.");let existing=products.find(p=>p.id===old);let p={id,name:f.get("name").trim(),category:f.get("category"),fabric:f.get("fabric"),type:f.get("type"),price:Number(f.get("price")),oldPrice:Number(f.get("oldPrice"))||0,stock:Number(f.get("stock"))||0,image:f.get("uploadedImage")||f.get("image")||(existing&&existing.image)||"https://placehold.co/600x750/f2e8dc/6e5644?text=Anas+Fashion",description:f.get("description"),tag:f.get("tag"),created:existing?existing.created:Date.now()};if(existing)products=products.map(x=>x.id===old?p:x);else products.unshift(p);save();renderProducts();renderAdmin();toast("Product saved.")}
+async function openAdmin(){
+  showModal("adminModal");
+  const root=document.getElementById("adminContent");
+  root.innerHTML='<div class="notice">Checking your Supabase admin session...</div>';
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  if(session) await verifyAdminSession();
+  else renderAdminLogin();
+}
+function renderAdminLogin(message=""){
+  document.getElementById("adminContent").innerHTML=`
+    <div class="notice">Sign in with the email and password for your Supabase admin account.</div>
+    ${message?`<div class="notice">${safe(message)}</div>`:""}
+    <form onsubmit="adminLogin(event)">
+      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn primary" type="submit">Sign in securely</button>
+    </form>`;
+}
+async function adminLogin(e){
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const root=document.getElementById("adminContent");
+  root.innerHTML='<div class="notice">Signing in...</div>';
+  const {error}=await supabaseClient.auth.signInWithPassword({
+    email:String(f.get("email")).trim(),
+    password:String(f.get("password"))
+  });
+  if(error){renderAdminLogin("Sign-in failed: "+error.message);return}
+  await verifyAdminSession();
+}
+async function verifyAdminSession(){
+  const root=document.getElementById("adminContent");
+  root.innerHTML='<div class="notice">Verifying admin permissions...</div>';
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+  if(userError||!user){renderAdminLogin("Please sign in again.");return}
+  const {data:profile,error}=await supabaseClient.from("profiles").select("role,full_name").eq("id",user.id).single();
+  if(error||profile?.role!=="admin"){
+    await supabaseClient.auth.signOut();
+    renderAdminLogin("This account does not have admin access. Ask the project owner to verify its role.");
+    return;
+  }
+  await loadSupabaseProducts();
+  renderAdmin();
+}
+async function adminLogout(){
+  await supabaseClient.auth.signOut();
+  adminTab="products";
+  renderAdminLogin("You have signed out.");
+}
+function renderAdmin(){
+  const root=document.getElementById("adminContent");
+  root.innerHTML=`
+    <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="notice">Signed in with verified Supabase admin access. Product changes are saved online.</div>
+      <button class="btn" onclick="adminLogout()">Sign out</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="${adminTab==="products"?"active":""}" onclick="adminTab='products';renderAdmin()">Products</button>
+      <button class="${adminTab==="orders"?"active":""}" onclick="adminTab='orders';renderAdmin()">Orders</button>
+    </div>
+    <div id="adminPanel"></div>`;
+  const panel=document.getElementById("adminPanel");
+  if(adminTab==="products"){
+    panel.innerHTML=adminProductForm()+`<h3 class="serif">Products in the online store</h3><div class="admin-list">${products.map(p=>`
+      <div class="admin-row"><div><b>${safe(p.name)}</b><small>${safe(p.id)} · ${money(p.price)} · Stock ${p.stock}</small></div>
+      <div><button class="chip" onclick="editProduct('${safe(p.id)}')">Edit</button>
+      <button class="chip" onclick="deleteProduct('${safe(p.id)}')">Delete</button></div></div>`).join("") || '<div class="empty">No products in Supabase yet. Add your first product above.</div>'}</div>`;
+  }else{
+    panel.innerHTML='<div class="notice">Online order management is not connected yet. We must build secure order submission and server-side validation before showing or updating real customer orders here.</div>';
+  }
+}
+function adminProductForm(p={}){return`<h3 class="serif">${p.id?"Edit product":"Add a product"}</h3><form id="productForm" onsubmit="saveProduct(event)"><input type="hidden" name="oldId" value="${safe(p.id||"")}"><div class="formgrid"><div class="field"><label>Product code *</label><input name="id" required value="${safe(p.id||"")}" placeholder="AF007"></div><div class="field"><label>Product name *</label><input name="name" required value="${safe(p.name||"")}"></div><div class="field"><label>Category *</label><select name="category">${CATEGORIES.filter(x=>x!=="All").map(c=>`<option ${p.category===c?"selected":""}>${c}</option>`).join("")}</select></div><div class="field"><label>Fabric</label><input name="fabric" value="${safe(p.fabric||"")}"></div><div class="field"><label>Suit type</label><select name="type">${["2-Piece","3-Piece","Stitched","Unstitched","Other"].map(x=>`<option ${p.type===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Price (PKR) *</label><input name="price" type="number" min="0" required value="${safe(p.price??"")}"></div><div class="field"><label>Old price (optional)</label><input name="oldPrice" type="number" min="0" value="${safe(p.oldPrice||"")}"></div><div class="field"><label>Stock quantity</label><input name="stock" type="number" min="0" value="${safe(p.stock??0)}"></div></div><div class="field"><label>Product image URL</label><input name="image" value="${safe(p.image||"")}" placeholder="https://..."></div><div class="field"><label>Or upload image to Supabase Storage</label><input id="imageUpload" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG, PNG or WebP. Maximum 5 MB.</small></div><div class="field"><label>Short description</label><textarea name="description">${safe(p.description||"")}</textarea></div><div class="field"><label>Badge / tag</label><input name="tag" value="${safe(p.tag||"New")}"></div><button class="btn primary" type="submit">Save product</button> <button class="btn" type="button" onclick="adminTab='products';renderAdmin()">Clear</button></form>`}
+async function getOrCreateCategoryId(categoryName){
+  const {data:found,error:findError}=await supabaseClient.from("categories").select("id").eq("name",categoryName).maybeSingle();
+  if(findError) throw findError;
+  if(found) return found.id;
+  const {data:created,error:createError}=await supabaseClient.from("categories").insert({name:categoryName}).select("id").single();
+  if(createError) throw createError;
+  return created.id;
+}
+async function saveProduct(e){
+  e.preventDefault();
+  const f=new FormData(e.target), oldId=String(f.get("oldId")||""), id=String(f.get("id")||"").trim();
+  const existing=products.find(p=>p.id===oldId);
+  const saveButton=e.target.querySelector('button[type="submit"]');
+  saveButton.disabled=true;saveButton.textContent="Saving online...";
+  try{
+    const category_id=await getOrCreateCategoryId(String(f.get("category")));
+    let image_url=String(f.get("image")||"").trim() || (existing&&existing.image) || "";
+    const imageFile=e.target.elements.imageFile?.files?.[0];
+    if(imageFile){
+      if(imageFile.size>5*1024*1024) throw new Error("Image must be 5 MB or smaller.");
+      const ext=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=`${crypto.randomUUID()}.${ext}`;
+      const {error:uploadError}=await supabaseClient.storage.from("product-images").upload(path,imageFile,{upsert:false,contentType:imageFile.type});
+      if(uploadError) throw uploadError;
+      const {data:publicData}=supabaseClient.storage.from("product-images").getPublicUrl(path);
+      image_url=publicData.publicUrl;
+    }
+    const payload={
+      name:String(f.get("name")||"").trim(),
+      description:String(f.get("description")||"").trim(),
+      price:Number(f.get("oldPrice"))>Number(f.get("price"))?Number(f.get("oldPrice")):Number(f.get("price")),
+      sale_price:Number(f.get("oldPrice"))>Number(f.get("price"))?Number(f.get("price")):null,
+      category_id,
+      image_url:image_url||null,
+      stock:Number(f.get("stock"))||0,
+      sku:id,
+      is_active:true
+    };
+    let result;
+    if(existing?.dbId){
+      result=await supabaseClient.from("products").update(payload).eq("id",existing.dbId).select().single();
+    }else{
+      result=await supabaseClient.from("products").insert(payload).select().single();
+    }
+    if(result.error) throw result.error;
+    await loadSupabaseProducts();
+    adminTab="products";renderAdmin();toast("Product saved to Supabase.");
+  }catch(err){
+    console.error("Supabase product save failed:",err);
+    toast("Could not save product: "+(err.message||"Check Supabase permissions and columns."));
+    saveButton.disabled=false;saveButton.textContent="Save product";
+  }
+}
 function editProduct(id){let p=products.find(x=>x.id===id);document.getElementById("adminPanel").innerHTML=adminProductForm(p)}
-function deleteProduct(id){if(!confirm("Delete this product?"))return;products=products.filter(p=>p.id!==id);cart=cart.filter(i=>i.id!==id);save();renderProducts();renderAdmin();renderCart();toast("Product deleted.")}
+async function deleteProduct(id){
+  const p=products.find(x=>x.id===id);
+  if(!p||!p.dbId)return toast("This product is not a saved Supabase product.");
+  if(!confirm("Remove this product from the online store?"))return;
+  const {error}=await supabaseClient.from("products").update({is_active:false}).eq("id",p.dbId);
+  if(error){console.error(error);return toast("Could not remove product: "+error.message)}
+  await loadSupabaseProducts();renderAdmin();toast("Product removed from the online store.");
+}
 function updateOrder(id,status){let o=orders.find(x=>x.id===id);if(o){o.status=status;save();toast("Order status updated.")}}
 function saveSettings(){shopSettings.whatsapp=document.getElementById("settingWa").value.trim();let pin=document.getElementById("settingPin").value.trim();if(pin)shopSettings.adminPin=pin;save();toast("Settings saved.");renderAdmin()}
 function exportOrders(){let rows=[["Order ID","Date","Name","Phone","City","Address","Payment","Items","Total","Status"],...orders.map(o=>[o.id,o.date,o.name,o.phone,o.city,o.address,o.payment,o.items.map(i=>`${i.name} x${i.qty}`).join("; "),o.total,o.status])];downloadFile("anas-garments-orders.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")}
