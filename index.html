@@ -166,9 +166,20 @@ async function verifyAdminSession(){
   if(userError||!user){renderAdminLogin("Please sign in again.");return}
   const {data:profile,error}=await supabaseClient.from("profiles").select("role,full_name").eq("id",user.id).single();
   if(error||profile?.role!=="admin"){
-    await supabaseClient.auth.signOut();
-    renderAdminLogin("This account does not have admin access. Ask the project owner to verify its role.");
-    return;
+    if(error){
+  await supabaseClient.auth.signOut();
+  renderAdminLogin("Profile error: "+error.message);
+  return;
+}
+
+if(profile?.role!=="admin"){
+  await supabaseClient.auth.signOut();
+  renderAdminLogin(
+    "Logged in as "+user.email+
+    " but role is: "+(profile?.role || "MISSING")
+  );
+  return;
+}
   }
   await loadSupabaseProducts();
   renderAdmin();
