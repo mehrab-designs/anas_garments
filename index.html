@@ -466,6 +466,9 @@ function downloadFile(name,data,type){let a=document.createElement("a"),u=URL.cr
 let accountTab="orders";
 let pendingCustomerPhone="";
 let pendingCustomerName="";
+let pendingCustomerEmail="";
+let pendingCustomerEmailName="";
+let pendingCustomerEmailPhone="";
 
 function normalizeCustomerPhone(raw){
  let value=String(raw||"").trim().replace(/[^\d+]/g,"");
@@ -477,12 +480,11 @@ function normalizeCustomerPhone(raw){
 }
 
 function accountAuthView(message=""){
- pendingCustomerPhone="";pendingCustomerName="";
  const root=document.getElementById("accountContent");if(!root)return;
  root.innerHTML=`
  <div class="eyebrow">Customer account</div>
  <h1 class="serif">Welcome to Anas Garments</h1>
- <p class="muted">Create an account with your email or mobile number. Verify it to activate your account. Guest checkout remains available.</p>
+ <p class="muted">Create an account using your email address. Verify it with a 6-digit code to activate your account. Guest checkout remains available.</p>
  ${message?`<div class="notice" role="status">${safe(message)}</div>`:""}
  <div class="account-grid">
   <div>
@@ -502,16 +504,6 @@ function accountAuthView(message=""){
     <button class="btn rose" type="submit">Create and verify by email</button>
    </form>
   </div>
-  <div>
-   <h2 class="serif">Mobile number account</h2>
-   <p class="muted" style="font-size:13px">We will send a real, one-time 6-digit SMS code. Enter your Pakistani number as 03XX XXXXXXX or +923XXXXXXXXX.</p>
-   <form onsubmit="sendCustomerPhoneCode(event)">
-    <div class="field"><label>Your name (needed for a new account)</label><input name="name" maxlength="80" autocomplete="name" required></div>
-    <div class="field"><label>Mobile number</label><input name="phone" type="tel" required maxlength="20" placeholder="03XX XXXXXXX"></div>
-    <button class="btn rose" type="submit">Send SMS verification code</button>
-   </form>
-   <div class="notice">SMS delivery must be enabled by the site owner in Supabase with a supported SMS provider. SMS charges may apply. Never share your code.</div>
-  </div>
  </div>
  <p class="muted" style="font-size:11px;margin-top:18px">Never share your verification code or password with anyone, including shop staff.</p>`;
 }
@@ -526,20 +518,51 @@ async function customerEmailSignIn(e){
 
 async function customerEmailSignUp(e){
  e.preventDefault();const f=new FormData(e.target),root=document.getElementById("accountContent");
- root.innerHTML='<div class="notice">Creating your account and sending a verification email...</div>';
- const name=String(f.get("name")).trim(),phone=String(f.get("phone")||"").trim(),email=String(f.get("email")).trim();
+ pendingCustomerEmail=String(f.get("email")).trim().toLowerCase();
+ pendingCustomerEmailName=String(f.get("name")).trim();
+ pendingCustomerEmailPhone=String(f.get("phone")||"").trim();
+ const password=String(f.get("password")||"");
+ if(password.length<8){accountAuthView("Choose a password with at least 8 characters.");return;}
+ root.innerHTML='<div class="notice">Creating your account and sending your 6-digit verification code...</div>';
  const {data,error}=await supabaseClient.auth.signUp({
-  email,password:String(f.get("password")),
-  options:{emailRedirectTo:window.location.origin+"/account",data:{full_name:name,phone}}
+  email:pendingCustomerEmail,password,
+  options:{data:{full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}}
  });
  if(error){accountAuthView("Could not create account: "+error.message);return;}
  if(data.session&&data.user){
-  const {error:profileError}=await supabaseClient.from("profiles").update({full_name:name}).eq("id",data.user.id);
+  const {error:profileError}=await supabaseClient.from("profiles").update({full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}).eq("id",data.user.id);
   if(profileError){accountAuthView("Account created, but profile update failed: "+profileError.message);return;}
-  await renderCustomerAccount();
- }else{
-  accountAuthView("Your account request was created. Open the verification email sent to "+email+" and click its confirmation link. Then return here and sign in.");
+  await renderCustomerAccount();return;
  }
+ renderCustomerEmailVerification("We sent a 6-digit code to "+pendingCustomerEmail+". Enter it below to verify your email.");
+}
+
+function renderCustomerEmailVerification(message=""){
+ const root=document.getElementById("accountContent");if(!root)return;
+ root.innerHTML=`<div class="eyebrow">Email verification</div><h1 class="serif">Enter your 6-digit code</h1><p class="muted">Check your inbox and spam folder for the code sent to <b>${safe(pendingCustomerEmail)}</b>.</p><div class="notice" role="status">${safe(message)}</div>
+ <form onsubmit="verifyCustomerEmailCode(event)"><div class="field"><label>6-digit verification code</label><input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div><button class="btn primary" type="submit">Verify email and create account</button></form>
+ <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="chip" type="button" onclick="resendCustomerEmailCode()">Resend code</button><button class="chip" type="button" onclick="accountAuthView()">Back to sign in</button></div>`;
+}
+
+async function verifyCustomerEmailCode(e){
+ e.preventDefault();const f=new FormData(e.target),token=String(f.get("token")||"").trim(),root=document.getElementById("accountContent");
+ if(!/^[0-9]{6}$/.test(token)){renderCustomerEmailVerification("Enter the 6-digit code from your email.");return;}
+ root.innerHTML='<div class="notice">Verifying your email...</div>';
+ const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingCustomerEmail,token,type:"signup"});
+ if(error){renderCustomerEmailVerification("Verification failed: "+error.message+". Check the code and try again.");return;}
+ if(data.user){
+  const {error:profileError}=await supabaseClient.from("profiles").update({full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}).eq("id",data.user.id);
+  if(profileError){root.innerHTML='<div class="notice">Your email is verified, but your profile could not be updated: '+safe(profileError.message)+'.</div>';return;}
+ }
+ pendingCustomerEmail="";pendingCustomerEmailName="";pendingCustomerEmailPhone="";
+ await renderCustomerAccount();
+}
+
+async function resendCustomerEmailCode(){
+ if(!pendingCustomerEmail){accountAuthView("Please start registration again to request a new code.");return;}
+ const {error}=await supabaseClient.auth.resend({type:"signup",email:pendingCustomerEmail});
+ if(error){renderCustomerEmailVerification("Could not resend code: "+error.message);return;}
+ renderCustomerEmailVerification("A new verification code has been requested. Check your inbox and spam folder.");
 }
 
 async function sendCustomerPhoneCode(e){
@@ -571,7 +594,7 @@ async function verifyCustomerPhoneCode(e){
  const {data,error}=await supabaseClient.auth.verifyOtp({phone:pendingCustomerPhone,token,type:"sms"});
  if(error){renderCustomerPhoneVerification("Verification failed: "+error.message+". Check the code and try again.");return;}
  if(data.user){
-  const profileUpdate={};if(pendingCustomerName)profileUpdate.full_name=pendingCustomerName;
+  const profileUpdate={phone:pendingCustomerPhone};if(pendingCustomerName)profileUpdate.full_name=pendingCustomerName;
   const {error:profileError}=await supabaseClient.from("profiles").update(profileUpdate).eq("id",data.user.id);
   if(profileError){root.innerHTML=`<div class="notice">Your number is verified, but profile update failed: ${safe(profileError.message)}.</div>`;return;}
  }
@@ -584,8 +607,8 @@ async function resendCustomerPhoneCode(){
  renderCustomerPhoneVerification("A new verification code was sent.");
 }
 async function renderCustomerAccount(){const root=document.getElementById("accountContent");if(!root)return;root.innerHTML='<div class="notice">Loading your profile...</div>';const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user){accountAuthView();return;}const {data:profile,error}=await supabaseClient.from("profiles").select("full_name,phone,role").eq("id",user.id).single();if(error){root.innerHTML=`<div class="notice">Could not load your profile: ${safe(error.message)}. Run the customer account SQL setup first.</div>`;return;}root.innerHTML=`<div class="eyebrow">Your account</div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1 class="serif" style="margin:8px 0">Hello, ${safe(profile.full_name||(user.email?user.email.split("@")[0]:(user.phone||"Customer")))}</h1><p class="muted" style="margin:0">${safe(user.email||user.phone||"Verified customer")}</p></div><button class="btn" onclick="customerLogout()">Sign out</button></div><div class="account-tabs"><button class="${accountTab==="orders"?"active":""}" onclick="accountTab='orders';renderCustomerAccountTab()">My orders</button><button class="${accountTab==="notifications"?"active":""}" onclick="accountTab='notifications';renderCustomerAccountTab()">Notifications</button><button class="${accountTab==="profile"?"active":""}" onclick="accountTab='profile';renderCustomerAccountTab()">Profile details</button></div><div id="accountTabContent"><div class="notice">Loading...</div></div>`;renderCustomerAccountTab();}
-async function renderCustomerAccountTab(){const target=document.getElementById("accountTabContent");if(!target)return;if(accountTab==="orders"){target.innerHTML='<div class="notice">Loading your orders...</div>';const {data:rows,error}=await supabaseClient.from("orders").select("id,created_at,order_status,total_amount,payment_method").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load orders: ${safe(error.message)}</div>`;return;}if(!rows?.length){target.innerHTML='<div class="empty">No account-linked orders yet. Orders placed while signed in will appear here.</div>';return;}const ids=rows.map(x=>x.id);const {data:items}=await supabaseClient.from("order_items").select("order_id,product_name,quantity,subtotal").in("order_id",ids);const groups={};(items||[]).forEach(x=>(groups[x.order_id]??=[]).push(x));target.innerHTML=rows.map(o=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>AG-${String(o.id).replace(/-/g,"").slice(-8).toUpperCase()}</b><b>${money(o.total_amount)}</b></div><p class="muted" style="font-size:12px">${new Date(o.created_at).toLocaleString()} · ${safe(o.payment_method||"COD")}</p><p><b>Status:</b> ${safe(o.order_status||"new")}</p><p class="muted" style="font-size:13px">${(groups[o.id]||[]).map(i=>`${safe(i.product_name)} × ${i.quantity}`).join(" · ")}</p></div>`).join("");return;}if(accountTab==="notifications"){target.innerHTML='<div class="notice">Loading notifications...</div>';const {data:notes,error}=await supabaseClient.from("notifications").select("id,title,body,kind,is_read,created_at").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load notifications: ${safe(error.message)}</div>`;return;}if(!notes?.length){target.innerHTML='<div class="empty">No notifications yet. Order and product updates will appear here.</div>';return;}target.innerHTML=notes.map(n=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px"><b>${safe(n.title)}</b>${n.is_read?'<span class="muted" style="font-size:11px">Read</span>':'<span class="eyebrow">New</span>'}</div><p style="margin:7px 0">${safe(n.body)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?`<div style="margin-top:9px"><button class="chip" onclick="markNotificationRead('${safe(n.id)}')">Mark as read</button></div>`:""}</div>`).join("");return;}const {data:{user}}=await supabaseClient.auth.getUser();const {data:profile}=await supabaseClient.from("profiles").select("full_name,phone").eq("id",user.id).single();const verifiedPhone=Boolean(user.phone_confirmed_at);target.innerHTML=`<form onsubmit="saveCustomerProfile(event)"><div class="field"><label>Full name</label><input name="full_name" required maxlength="80" value="${safe(profile?.full_name||"")}"></div><div class="field"><label>Mobile number</label><input value="${safe(user.phone||profile?.phone||"Not added")}" disabled></div><p class="notice">${verifiedPhone?"Your mobile number is verified by Supabase SMS OTP.":"Your mobile number is not verified. To change or verify it, use the phone verification flow rather than editing this field."}</p><div class="field"><label>Email address</label><input value="${safe(user.email||"No email linked")}" disabled></div><button class="btn primary" type="submit">Save name</button></form>`;}
-async function saveCustomerProfile(e){e.preventDefault();const f=new FormData(e.target),{data:{user}}=await supabaseClient.auth.getUser();const {error}=await supabaseClient.from("profiles").update({full_name:String(f.get("full_name")).trim()}).eq("id",user.id);if(error){toast("Could not save profile: "+error.message);return;}toast("Profile updated.");renderCustomerAccountTab();}
+async function renderCustomerAccountTab(){const target=document.getElementById("accountTabContent");if(!target)return;if(accountTab==="orders"){target.innerHTML='<div class="notice">Loading your orders...</div>';const {data:rows,error}=await supabaseClient.from("orders").select("id,created_at,order_status,total_amount,payment_method").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load orders: ${safe(error.message)}</div>`;return;}if(!rows?.length){target.innerHTML='<div class="empty">No account-linked orders yet. Orders placed while signed in will appear here.</div>';return;}const ids=rows.map(x=>x.id);const {data:items}=await supabaseClient.from("order_items").select("order_id,product_name,quantity,subtotal").in("order_id",ids);const groups={};(items||[]).forEach(x=>(groups[x.order_id]??=[]).push(x));target.innerHTML=rows.map(o=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>AG-${String(o.id).replace(/-/g,"").slice(-8).toUpperCase()}</b><b>${money(o.total_amount)}</b></div><p class="muted" style="font-size:12px">${new Date(o.created_at).toLocaleString()} · ${safe(o.payment_method||"COD")}</p><p><b>Status:</b> ${safe(o.order_status||"new")}</p><p class="muted" style="font-size:13px">${(groups[o.id]||[]).map(i=>`${safe(i.product_name)} × ${i.quantity}`).join(" · ")}</p></div>`).join("");return;}if(accountTab==="notifications"){target.innerHTML='<div class="notice">Loading notifications...</div>';const {data:notes,error}=await supabaseClient.from("notifications").select("id,title,body,kind,is_read,created_at").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load notifications: ${safe(error.message)}</div>`;return;}if(!notes?.length){target.innerHTML='<div class="empty">No notifications yet. Order and product updates will appear here.</div>';return;}target.innerHTML=notes.map(n=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px"><b>${safe(n.title)}</b>${n.is_read?'<span class="muted" style="font-size:11px">Read</span>':'<span class="eyebrow">New</span>'}</div><p style="margin:7px 0">${safe(n.body)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?`<div style="margin-top:9px"><button class="chip" onclick="markNotificationRead('${safe(n.id)}')">Mark as read</button></div>`:""}</div>`).join("");return;}const {data:{user}}=await supabaseClient.auth.getUser();const {data:profile}=await supabaseClient.from("profiles").select("full_name,phone").eq("id",user.id).single();target.innerHTML=`<form onsubmit="saveCustomerProfile(event)"><div class="field"><label>Full name</label><input name="full_name" required maxlength="80" value="${safe(profile?.full_name||"")}"></div><div class="field"><label>Phone number</label><input name="phone" type="tel" maxlength="30" value="${safe(profile?.phone||"")}"></div><div class="field"><label>Email (cannot be changed here)</label><input value="${safe(user.email||"Phone verified account")}" disabled></div><button class="btn primary" type="submit">Save profile</button></form>`;}
+async function saveCustomerProfile(e){e.preventDefault();const f=new FormData(e.target),{data:{user}}=await supabaseClient.auth.getUser();const {error}=await supabaseClient.from("profiles").update({full_name:String(f.get("full_name")).trim(),phone:String(f.get("phone")).trim()}).eq("id",user.id);if(error){toast("Could not save profile: "+error.message);return;}toast("Profile updated.");renderCustomerAccountTab();}
 async function markNotificationRead(id){const {error}=await supabaseClient.from("notifications").update({is_read:true}).eq("id",id);if(error){toast("Could not update notification: "+error.message);return;}renderCustomerAccountTab();}
 async function customerLogout(){await supabaseClient.auth.signOut();accountAuthView("You have signed out.");}
 async function openCustomerAccount(){await renderCustomerAccount();}
