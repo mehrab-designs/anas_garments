@@ -28,21 +28,6 @@ body.admin-route {min-height:100vh;background:var(--cream)}
 body.admin-route #adminModal {display:flex!important;position:static;inset:auto;min-height:100vh;background:var(--cream);padding:24px;align-items:flex-start;justify-content:center;overflow:visible}
 body.admin-route #adminModal .modalbox {width:min(1100px,100%);max-width:1100px;max-height:none;min-height:calc(100vh - 48px);margin:0 auto;padding:clamp(18px,3vw,34px);box-shadow:var(--shadow);border:1px solid var(--line)}
 
-/* Customer account route */
-.account-page{display:none;min-height:100vh;padding:28px 16px;background:var(--cream)}
-.account-shell{width:min(980px,100%);margin:0 auto}
-.account-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:22px}
-.account-card{background:var(--paper);border:1px solid var(--line);padding:clamp(18px,3vw,30px);box-shadow:var(--shadow)}
-.account-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
-.account-tabs button{border:1px solid var(--line);background:white;padding:10px 14px;border-radius:999px}
-.account-tabs button.active{background:var(--ink);color:white}
-.account-item{padding:15px 0;border-bottom:1px solid var(--line)}
-.account-item:last-child{border-bottom:0}
-.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.account-stat{background:#f5eee7;padding:16px;border-radius:8px}
-body.account-route .announcement,body.account-route .header,body.account-route main,body.account-route footer,body.account-route .floatwa,body.account-route #overlay,body.account-route #cartPanel,body.account-route #productModal,body.account-route #checkoutModal,body.account-route #trackOrderModal,body.account-route #adminModal,body.account-route #successModal{display:none!important}
-body.account-route #accountPage{display:block!important}
-@media(max-width:600px){.account-grid{grid-template-columns:1fr}.account-top{align-items:flex-start;flex-direction:column}.account-page{padding:16px 10px}}
 
 @media(max-width:900px){.products{grid-template-columns:repeat(3,1fr)}.categories{grid-template-columns:repeat(3,1fr)}.navlinks{gap:14px}.product-image{height:245px}}
 @media(max-width:650px){.nav{height:66px;gap:8px}.navlinks{display:none}.mobilemenu{display:block}.brandname{font-size:18px}.ownerlink{font-size:10px;padding:8px 9px}.navactions{gap:6px}.iconbtn{width:38px;height:38px}.hero{padding:28px 0 38px}.hero-grid{grid-template-columns:1fr}.hero-photo,.hero-photo img{min-height:310px}.hero-photo{border-top-right-radius:70px}.products{grid-template-columns:repeat(2,1fr);gap:11px}.product-image{height:220px}.product-info{padding:11px}.product-info h3{font-size:16px}.product-info p{font-size:11px}.smallbtn{padding:8px}.section{padding:40px 0}.categories{grid-template-columns:repeat(3,1fr);gap:8px}.cat{padding:15px 5px}.cat strong{font-size:10px}.section-head{align-items:start;flex-direction:column}.banner{padding:25px;display:block}.banner .btn{margin-top:18px}.features{grid-template-columns:1fr}.footergrid{grid-template-columns:1fr;gap:12px}.detailgrid{grid-template-columns:1fr}.detailgrid img{height:300px}.formgrid{grid-template-columns:1fr}.hero h1{font-size:48px}.trustrow{gap:12px}.floatwa{right:12px;bottom:12px;padding:12px 14px}}
@@ -106,7 +91,7 @@ body.account-route #accountPage{display:block!important}
 <header class="header"><div class="wrap nav">
   <a class="brand" href="#home"><span class="brandmark">A</span><span class="brandname">Anas Garments<small>Ladies Clothing · Tando Adam</small></span></a>
   <nav class="navlinks"><a href="#home">Home</a><a href="#collections">Collections</a><a href="#products">Shop All</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-  <div class="navactions"><a class="ownerlink" href="/account">My Account</a><button class="ownerlink" onclick="showModal('trackOrderModal')">Track order</button><a class="ownerlink" href="#" onclick="openAdmin();return false">Owner Login</a><button class="iconbtn" aria-label="Shopping cart" onclick="openCart()">🛍 <span id="cartCount">0</span></button><button class="iconbtn mobilemenu" onclick="document.getElementById('products').scrollIntoView()">☰</button></div>
+  <div class="navactions"><a class="ownerlink" href="#" onclick="openAdmin();return false">Owner Login</a><button class="iconbtn" aria-label="Shopping cart" onclick="openCart()">🛍 <span id="cartCount">0</span></button><button class="iconbtn mobilemenu" onclick="document.getElementById('products').scrollIntoView()">☰</button></div>
 </div></header>
 <main id="home">
 <section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">The new season collection</div><h1 class="serif">Style that feels<br><i>like you.</i></h1><p>Discover thoughtfully selected ladies' suits, graceful prints and beautiful details. Find your next favourite look at Anas Garments.</p><div class="hero-actions"><a class="btn primary" href="#products">Explore collection →</a><a class="btn" href="#about">Our story</a></div><div class="trustrow"><span>Easy ordering</span><span>Cash on Delivery</span><span>Personal service</span></div></div><div class="hero-photo"><img id="heroMainImage" src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85" alt="Elegant fashion collection" onerror="this.style.display='none'"><div class="hero-note">Made for your moments.</div></div></div></section>
@@ -120,11 +105,9 @@ body.account-route #accountPage{display:block!important}
 <div class="overlay" id="overlay" onclick="closePanels()"></div>
 <aside class="panel" id="cartPanel"><div class="panelhead"><h2 class="serif">Your shopping bag</h2><button class="close" onclick="closePanels()">×</button></div><div class="panelbody" id="cartItems"></div><div class="panelfoot"><div class="totalrow"><span>Subtotal</span><b id="cartSubtotal">Rs. 0</b></div><div class="totalrow"><span>Delivery</span><span>Confirmed by shop</span></div><button class="btn primary" style="width:100%;margin-top:12px" onclick="openCheckout()">Continue to checkout</button></div></aside>
 <div class="modal" id="productModal"><div class="modalbox"><div class="modalhead"><span class="eyebrow">Product details</span><button class="close" onclick="hideModal('productModal')">×</button></div><div id="productDetail"></div></div></div>
-<div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Almost yours</div><h2 class="serif">Complete your order</h2></div><button class="close" onclick="hideModal('checkoutModal')">×</button></div><div class="notice">Please enter a reachable phone number and a complete delivery address. The shop will contact you to confirm availability and delivery charges. <a href="/account" style="text-decoration:underline;font-weight:700">Sign in</a> before ordering to save this order in your account.</div><form id="checkoutForm" onsubmit="submitOrder(event)"><div class="formgrid"><div class="field"><label>Full name *</label><input name="name" required maxlength="80"></div><div class="field"><label>Phone number *</label><input name="phone" required type="tel" placeholder="03XX XXXXXXX"></div><div class="field"><label>City *</label><input name="city" required value="Tando Adam"></div><div class="field"><label>Payment method</label><select name="payment"><option>Cash on Delivery</option><option>Easypaisa (confirm with shop)</option><option>JazzCash (confirm with shop)</option></select></div></div><div class="field"><label>Complete delivery address *</label><textarea name="address" required maxlength="500" placeholder="House number, street, area, city"></textarea></div><div class="field"><label>Order notes (optional)</label><textarea name="notes" maxlength="300" placeholder="Any size, colour or delivery instructions"></textarea></div><div id="checkoutSummary" class="notice"></div><button class="btn primary" style="width:100%" type="submit">Place order</button></form></div></div>
-<div class="modal" id="trackOrderModal"><div class="modalbox" style="max-width:560px"><div class="modalhead"><div><div class="eyebrow">Order support</div><h2 class="serif">Track or cancel an order</h2></div><button class="close" onclick="hideModal('trackOrderModal')">×</button></div><p class="muted">Enter the order reference shown after checkout and the same phone number used when ordering.</p><form id="trackOrderForm" onsubmit="lookupCustomerOrder(event)"><div class="field"><label>Order reference *</label><input name="reference" required placeholder="AG-XXXXXXXX" maxlength="20"></div><div class="field"><label>Phone number used at checkout *</label><input name="phone" required type="tel" placeholder="03XX XXXXXXX" maxlength="30"></div><button class="btn primary" type="submit">Find my order</button></form><div id="customerOrderResult" aria-live="polite"></div></div></div>
+<div class="modal" id="checkoutModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Almost yours</div><h2 class="serif">Complete your order</h2></div><button class="close" onclick="hideModal('checkoutModal')">×</button></div><div class="notice">Please enter a reachable phone number and a complete delivery address. The shop will contact you to confirm availability and delivery charges. No account is required.</div><form id="checkoutForm" onsubmit="submitOrder(event)"><div class="formgrid"><div class="field"><label>Full name *</label><input name="name" required maxlength="80"></div><div class="field"><label>Phone number *</label><input name="phone" required type="tel" placeholder="03XX XXXXXXX"></div><div class="field"><label>City *</label><input name="city" required value="Tando Adam"></div><div class="field"><label>Payment method</label><select name="payment"><option>Cash on Delivery</option><option>Easypaisa (confirm with shop)</option><option>JazzCash (confirm with shop)</option></select></div></div><div class="field"><label>Complete delivery address *</label><textarea name="address" required maxlength="500" placeholder="House number, street, area, city"></textarea></div><div class="field"><label>Order notes (optional)</label><textarea name="notes" maxlength="300" placeholder="Any size, colour or delivery instructions"></textarea></div><div id="checkoutSummary" class="notice"></div><button class="btn primary" style="width:100%" type="submit">Place order</button></form></div></div>
 <div class="modal" id="adminModal"><div class="modalbox"><div class="modalhead"><div><div class="eyebrow">Store management</div><h2 class="serif">Owner dashboard</h2></div><button class="close" aria-label="Close admin" onclick="if(document.body.classList.contains('admin-route')){window.location.href='/'}else{hideModal('adminModal')}">×</button></div><div id="adminContent"></div></div></div>
-<div class="modal" id="successModal"><div class="modalbox" style="max-width:500px;text-align:center"><div style="font-size:42px">✓</div><h2 class="serif">Order received!</h2><p id="successText" class="muted"></p><p class="notice">Your order has been saved. WhatsApp will open so you can send the order details to the shop. The shop will contact you to confirm it.</p><button class="btn" onclick="hideModal('successModal');showModal('trackOrderModal')" style="width:100%;margin-bottom:9px">Track this order</button><button class="btn primary" onclick="hideModal('successModal');closePanels()" style="width:100%">Continue shopping</button></div></div>
-<section id="accountPage" class="account-page"><div class="account-shell"><div class="account-top"><a class="brand" href="/"><span class="brandmark">A</span><span class="brandname">Anas Garments<small>Ladies Clothing · Tando Adam</small></span></a><a class="btn" href="/">← Back to shop</a></div><div class="account-card"><div id="accountContent"><div class="notice">Loading your account...</div></div></div></div></section>
+<div class="modal" id="successModal"><div class="modalbox" style="max-width:500px;text-align:center"><div style="font-size:42px">✓</div><h2 class="serif">Order received!</h2><p id="successText" class="muted"></p><p class="notice">Your order has been saved. WhatsApp will open so you can send the order details to the shop. The shop will contact you to confirm it.</p><button class="btn primary" onclick="hideModal('successModal');closePanels()" style="width:100%">Continue shopping</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -247,7 +230,6 @@ async function submitOrder(e){
     renderCart();
     hideModal("checkoutModal");
     document.getElementById("successText").textContent=`Your order reference is AG-${shortId}. Total: ${money(order.total)}. Please send the WhatsApp message to notify the shop.`;
-    const trackForm=document.getElementById("trackOrderForm");if(trackForm){trackForm.elements.reference.value="AG-"+shortId;trackForm.elements.phone.value=order.phone;}
     showModal("successModal");
     const message=`NEW ORDER - ANAS GARMENTS
 Order ID: AG-${shortId}
@@ -406,26 +388,6 @@ async function cancelOrderFromAdmin(id){
   await loadSupabaseProducts();
   renderAdmin();
 }
-async function lookupCustomerOrder(e){
-  e.preventDefault();
-  const form=e.target,fd=new FormData(form),out=document.getElementById("customerOrderResult");
-  out.innerHTML='<div class="notice">Finding your order...</div>';
-  const reference=String(fd.get("reference")||"").trim().toUpperCase().replace(/^AG-/,'');
-  const phone=String(fd.get("phone")||"").trim();
-  const {data,error}=await supabaseClient.rpc("customer_lookup_order",{p_reference:reference,p_phone:phone});
-  if(error||!data||data.found!==true){out.innerHTML='<div class="notice">We could not find an order matching that reference and phone number. Check both details and try again.</div>';return;}
-  const items=Array.isArray(data.items)?data.items:[];
-  const canCancel=["new","confirmed"].includes(data.order_status);
-  out.innerHTML=`<div class="notice"><b>Order AG-${safe(reference)}</b><br>Status: <b>${safe(data.order_status)}</b><br>Total: <b>${money(data.total_amount)}</b><br>Placed: ${safe(new Date(data.created_at).toLocaleString())}<br>${items.map(i=>`${safe(i.name)} × ${Number(i.quantity)||0}`).join("<br>")}</div>${canCancel?`<button class="btn rose" id="customerCancelBtn" onclick="cancelCustomerOrder('${safe(reference)}','${safe(phone)}')">Cancel order</button><p class="muted" style="font-size:11px">Cancellation is available only before processing or shipment.</p>`:data.order_status==="cancelled"?'<p class="notice">This order has already been cancelled.</p>':'<p class="notice">This order can no longer be cancelled online because it has moved beyond the New/Confirmed stage. Contact the shop for help.</p>'}`;
-}
-async function cancelCustomerOrder(reference,phone){
-  if(!confirm("Cancel this order? The shop will be notified through the order status."))return;
-  const btn=document.getElementById("customerCancelBtn");if(btn){btn.disabled=true;btn.textContent="Cancelling...";}
-  const {data,error}=await supabaseClient.rpc("customer_cancel_order",{p_reference:reference,p_phone:phone});
-  if(error||!data?.success){toast(error?.message||data?.message||"Could not cancel this order.");if(btn){btn.disabled=false;btn.textContent="Request cancellation";}return;}
-  toast("Order cancelled. Reserved stock has been restored.");
-  const form=document.getElementById("trackOrderForm");if(form)lookupCustomerOrder({preventDefault(){},target:form});
-}
 function contactOrderWhatsApp(phone,id){const n=String(phone||"").replace(/\D/g,"");const msg=`Assalam-o-Alaikum. This is Anas Garments regarding your order AG-${String(id).replace(/-/g,"").slice(-8).toUpperCase()}. Please contact us to confirm the details.`;const url=n?`https://wa.me/${n}?text=${encodeURIComponent(msg)}`:null;if(url)window.open(url,"_blank");else toast("Customer phone number is unavailable.");}
 function adminStoreSettingsForm(){return `<h3 class="serif">Homepage banner image</h3><p class="muted">Upload a new image to replace the large image on the homepage. This change is shared with every visitor.</p><div class="field"><label>Current banner image</label><img id="adminHeroPreview" src="" alt="Current homepage banner" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;background:#eee"></div><form onsubmit="saveHeroImage(event)"><div class="field"><label>Choose new homepage image</label><input name="heroFile" type="file" accept="image/jpeg,image/png,image/webp" required></div><small class="muted">JPG, PNG or WebP. Maximum 5 MB.</small><button class="btn primary" type="submit">Save homepage image</button></form>`;}
 async function loadAdminStoreSettings(){
@@ -515,156 +477,6 @@ function saveSettings(){shopSettings.whatsapp=document.getElementById("settingWa
 function exportOrders(){let rows=[["Order ID","Date","Name","Phone","City","Address","Payment","Items","Total","Status"],...orders.map(o=>[o.id,o.date,o.name,o.phone,o.city,o.address,o.payment,o.items.map(i=>`${i.name} x${i.qty}`).join("; "),o.total,o.status])];downloadFile("anas-garments-orders.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")}
 function exportProducts(){downloadFile("anas-garments-products.json",JSON.stringify(products,null,2),"application/json")}
 function downloadFile(name,data,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-// CUSTOMER ACCOUNT: optional registration, order history and in-app notifications.
-let accountTab="orders";
-let pendingCustomerPhone="";
-let pendingCustomerName="";
-let pendingCustomerEmail="";
-let pendingCustomerEmailName="";
-let pendingCustomerEmailPhone="";
-
-function normalizeCustomerPhone(raw){
- let value=String(raw||"").trim().replace(/[^\d+]/g,"");
- if(value.startsWith("00")) value="+"+value.slice(2);
- if(value.startsWith("0")) value="+92"+value.slice(1);
- else if(value.startsWith("92")) value="+"+value;
- else if(!value.startsWith("+")) value="+92"+value;
- return value;
-}
-
-function accountAuthView(message=""){
- const root=document.getElementById("accountContent");if(!root)return;
- root.innerHTML=`
- <div class="eyebrow">Customer account</div>
- <h1 class="serif">Welcome to Anas Garments</h1>
- <p class="muted">Create an account using your email address. Verify it with a 6-digit code to activate your account. Guest checkout remains available.</p>
- ${message?`<div class="notice" role="status">${safe(message)}</div>`:""}
- <div class="account-grid">
-  <div>
-   <h2 class="serif">Email account</h2>
-   <form onsubmit="customerEmailSignIn(event)">
-    <div class="field"><label>Email address</label><input name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div>
-    <button class="btn primary" type="submit">Sign in with email</button>
-   </form>
-   <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-   <h3 class="serif">Create email account</h3>
-   <form onsubmit="customerEmailSignUp(event)">
-    <div class="field"><label>Full name</label><input name="name" required maxlength="80" autocomplete="name"></div>
-    <div class="field"><label>Email address</label><input name="email" type="email" autocomplete="email" required></div>
-    <div class="field"><label>Phone number (optional)</label><input name="phone" type="tel" maxlength="30" placeholder="03XX XXXXXXX"></div>
-    <div class="field"><label>Password (at least 8 characters)</label><input name="password" type="password" minlength="8" autocomplete="new-password" required></div>
-    <button class="btn rose" type="submit">Create and verify by email</button>
-   </form>
-  </div>
- </div>
- <p class="muted" style="font-size:11px;margin-top:18px">Never share your verification code or password with anyone, including shop staff.</p>`;
-}
-
-async function customerEmailSignIn(e){
- e.preventDefault();const f=new FormData(e.target),root=document.getElementById("accountContent");
- root.innerHTML='<div class="notice">Signing in securely...</div>';
- const {error}=await supabaseClient.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});
- if(error){accountAuthView("Sign-in failed: "+error.message);return;}
- await renderCustomerAccount();
-}
-
-async function customerEmailSignUp(e){
- e.preventDefault();const f=new FormData(e.target),root=document.getElementById("accountContent");
- pendingCustomerEmail=String(f.get("email")).trim().toLowerCase();
- pendingCustomerEmailName=String(f.get("name")).trim();
- pendingCustomerEmailPhone=String(f.get("phone")||"").trim();
- const password=String(f.get("password")||"");
- if(password.length<8){accountAuthView("Choose a password with at least 8 characters.");return;}
- root.innerHTML='<div class="notice">Creating your account and sending your 6-digit verification code...</div>';
- const {data,error}=await supabaseClient.auth.signUp({
-  email:pendingCustomerEmail,password,
-  options:{data:{full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}}
- });
- if(error){accountAuthView("Could not create account: "+error.message);return;}
- if(data.session&&data.user){
-  const {error:profileError}=await supabaseClient.from("profiles").update({full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}).eq("id",data.user.id);
-  if(profileError){accountAuthView("Account created, but profile update failed: "+profileError.message);return;}
-  await renderCustomerAccount();return;
- }
- renderCustomerEmailVerification("We sent a 6-digit code to "+pendingCustomerEmail+". Enter it below to verify your email.");
-}
-
-function renderCustomerEmailVerification(message=""){
- const root=document.getElementById("accountContent");if(!root)return;
- root.innerHTML=`<div class="eyebrow">Email verification</div><h1 class="serif">Enter your 6-digit code</h1><p class="muted">Check your inbox and spam folder for the code sent to <b>${safe(pendingCustomerEmail)}</b>.</p><div class="notice" role="status">${safe(message)}</div>
- <form onsubmit="verifyCustomerEmailCode(event)"><div class="field"><label>6-digit verification code</label><input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div><button class="btn primary" type="submit">Verify email and create account</button></form>
- <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="chip" type="button" onclick="resendCustomerEmailCode()">Resend code</button><button class="chip" type="button" onclick="accountAuthView()">Back to sign in</button></div>`;
-}
-
-async function verifyCustomerEmailCode(e){
- e.preventDefault();const f=new FormData(e.target),token=String(f.get("token")||"").trim(),root=document.getElementById("accountContent");
- if(!/^[0-9]{6}$/.test(token)){renderCustomerEmailVerification("Enter the 6-digit code from your email.");return;}
- root.innerHTML='<div class="notice">Verifying your email...</div>';
- const {data,error}=await supabaseClient.auth.verifyOtp({email:pendingCustomerEmail,token,type:"signup"});
- if(error){renderCustomerEmailVerification("Verification failed: "+error.message+". Check the code and try again.");return;}
- if(data.user){
-  const {error:profileError}=await supabaseClient.from("profiles").update({full_name:pendingCustomerEmailName,phone:pendingCustomerEmailPhone}).eq("id",data.user.id);
-  if(profileError){root.innerHTML='<div class="notice">Your email is verified, but your profile could not be updated: '+safe(profileError.message)+'.</div>';return;}
- }
- pendingCustomerEmail="";pendingCustomerEmailName="";pendingCustomerEmailPhone="";
- await renderCustomerAccount();
-}
-
-async function resendCustomerEmailCode(){
- if(!pendingCustomerEmail){accountAuthView("Please start registration again to request a new code.");return;}
- const {error}=await supabaseClient.auth.resend({type:"signup",email:pendingCustomerEmail});
- if(error){renderCustomerEmailVerification("Could not resend code: "+error.message);return;}
- renderCustomerEmailVerification("A new verification code has been requested. Check your inbox and spam folder.");
-}
-
-async function sendCustomerPhoneCode(e){
- e.preventDefault();const f=new FormData(e.target);
- pendingCustomerName=String(f.get("name")||"").trim();
- pendingCustomerPhone=normalizeCustomerPhone(f.get("phone"));
- if(!/^\+\d{8,15}$/.test(pendingCustomerPhone)){
-  accountAuthView("Enter a valid mobile number, for example 03XX XXXXXXX or +923XXXXXXXXX.");return;
- }
- const root=document.getElementById("accountContent");root.innerHTML='<div class="notice">Requesting SMS verification code...</div>';
- const {error}=await supabaseClient.auth.signInWithOtp({
-  phone:pendingCustomerPhone,
-  options:{channel:"sms",shouldCreateUser:true,data:{full_name:pendingCustomerName,phone:pendingCustomerPhone}}
- });
- if(error){accountAuthView("Could not send SMS: "+error.message+". Check that phone authentication and an SMS provider are enabled in Supabase.");return;}
- renderCustomerPhoneVerification("A verification code was sent to "+pendingCustomerPhone+".");
-}
-
-function renderCustomerPhoneVerification(message=""){
- const root=document.getElementById("accountContent");if(!root)return;
- root.innerHTML=`<div class="eyebrow">Verify your mobile number</div><h1 class="serif">Enter your code</h1><div class="notice">${safe(message)}</div>
- <form onsubmit="verifyCustomerPhoneCode(event)"><div class="field"><label>6-digit SMS code</label><input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></div><button class="btn primary" type="submit">Verify number and continue</button></form>
- <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="chip" onclick="resendCustomerPhoneCode()">Resend code</button><button class="chip" onclick="accountAuthView()">Back</button></div>`;
-}
-
-async function verifyCustomerPhoneCode(e){
- e.preventDefault();const f=new FormData(e.target),token=String(f.get("token")).trim(),root=document.getElementById("accountContent");
- root.innerHTML='<div class="notice">Verifying your number...</div>';
- const {data,error}=await supabaseClient.auth.verifyOtp({phone:pendingCustomerPhone,token,type:"sms"});
- if(error){renderCustomerPhoneVerification("Verification failed: "+error.message+". Check the code and try again.");return;}
- if(data.user){
-  const profileUpdate={phone:pendingCustomerPhone};if(pendingCustomerName)profileUpdate.full_name=pendingCustomerName;
-  const {error:profileError}=await supabaseClient.from("profiles").update(profileUpdate).eq("id",data.user.id);
-  if(profileError){root.innerHTML=`<div class="notice">Your number is verified, but profile update failed: ${safe(profileError.message)}.</div>`;return;}
- }
- pendingCustomerPhone="";pendingCustomerName="";await renderCustomerAccount();
-}
-
-async function resendCustomerPhoneCode(){
- const {error}=await supabaseClient.auth.signInWithOtp({phone:pendingCustomerPhone,options:{channel:"sms",shouldCreateUser:true,data:{full_name:pendingCustomerName,phone:pendingCustomerPhone}}});
- if(error){renderCustomerPhoneVerification("Could not resend code: "+error.message);return;}
- renderCustomerPhoneVerification("A new verification code was sent.");
-}
-async function renderCustomerAccount(){const root=document.getElementById("accountContent");if(!root)return;root.innerHTML='<div class="notice">Loading your profile...</div>';const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user){accountAuthView();return;}const {data:profile,error}=await supabaseClient.from("profiles").select("full_name,phone,role").eq("id",user.id).single();if(error){root.innerHTML=`<div class="notice">Could not load your profile: ${safe(error.message)}. Run the customer account SQL setup first.</div>`;return;}root.innerHTML=`<div class="eyebrow">Your account</div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1 class="serif" style="margin:8px 0">Hello, ${safe(profile.full_name||(user.email?user.email.split("@")[0]:(user.phone||"Customer")))}</h1><p class="muted" style="margin:0">${safe(user.email||user.phone||"Verified customer")}</p></div><button class="btn" onclick="customerLogout()">Sign out</button></div><div class="account-tabs"><button class="${accountTab==="orders"?"active":""}" onclick="accountTab='orders';renderCustomerAccountTab()">My orders</button><button class="${accountTab==="notifications"?"active":""}" onclick="accountTab='notifications';renderCustomerAccountTab()">Notifications</button><button class="${accountTab==="profile"?"active":""}" onclick="accountTab='profile';renderCustomerAccountTab()">Profile details</button></div><div id="accountTabContent"><div class="notice">Loading...</div></div>`;renderCustomerAccountTab();}
-async function renderCustomerAccountTab(){const target=document.getElementById("accountTabContent");if(!target)return;if(accountTab==="orders"){target.innerHTML='<div class="notice">Loading your orders...</div>';const {data:rows,error}=await supabaseClient.from("orders").select("id,created_at,order_status,total_amount,payment_method").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load orders: ${safe(error.message)}</div>`;return;}if(!rows?.length){target.innerHTML='<div class="empty">No account-linked orders yet. Orders placed while signed in will appear here.</div>';return;}const ids=rows.map(x=>x.id);const {data:items}=await supabaseClient.from("order_items").select("order_id,product_name,quantity,subtotal").in("order_id",ids);const groups={};(items||[]).forEach(x=>(groups[x.order_id]??=[]).push(x));target.innerHTML=rows.map(o=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>AG-${String(o.id).replace(/-/g,"").slice(-8).toUpperCase()}</b><b>${money(o.total_amount)}</b></div><p class="muted" style="font-size:12px">${new Date(o.created_at).toLocaleString()} · ${safe(o.payment_method||"COD")}</p><p><b>Status:</b> ${safe(o.order_status||"new")}</p><p class="muted" style="font-size:13px">${(groups[o.id]||[]).map(i=>`${safe(i.product_name)} × ${i.quantity}`).join(" · ")}</p></div>`).join("");return;}if(accountTab==="notifications"){target.innerHTML='<div class="notice">Loading notifications...</div>';const {data:notes,error}=await supabaseClient.from("notifications").select("id,title,body,kind,is_read,created_at").order("created_at",{ascending:false}).limit(100);if(error){target.innerHTML=`<div class="notice">Could not load notifications: ${safe(error.message)}</div>`;return;}if(!notes?.length){target.innerHTML='<div class="empty">No notifications yet. Order and product updates will appear here.</div>';return;}target.innerHTML=notes.map(n=>`<div class="account-item"><div style="display:flex;justify-content:space-between;gap:10px"><b>${safe(n.title)}</b>${n.is_read?'<span class="muted" style="font-size:11px">Read</span>':'<span class="eyebrow">New</span>'}</div><p style="margin:7px 0">${safe(n.body)}</p><small class="muted">${new Date(n.created_at).toLocaleString()}</small>${!n.is_read?`<div style="margin-top:9px"><button class="chip" onclick="markNotificationRead('${safe(n.id)}')">Mark as read</button></div>`:""}</div>`).join("");return;}const {data:{user}}=await supabaseClient.auth.getUser();const {data:profile}=await supabaseClient.from("profiles").select("full_name,phone").eq("id",user.id).single();target.innerHTML=`<form onsubmit="saveCustomerProfile(event)"><div class="field"><label>Full name</label><input name="full_name" required maxlength="80" value="${safe(profile?.full_name||"")}"></div><div class="field"><label>Phone number</label><input name="phone" type="tel" maxlength="30" value="${safe(profile?.phone||"")}"></div><div class="field"><label>Email (cannot be changed here)</label><input value="${safe(user.email||"Phone verified account")}" disabled></div><button class="btn primary" type="submit">Save profile</button></form>`;}
-async function saveCustomerProfile(e){e.preventDefault();const f=new FormData(e.target),{data:{user}}=await supabaseClient.auth.getUser();const {error}=await supabaseClient.from("profiles").update({full_name:String(f.get("full_name")).trim(),phone:String(f.get("phone")).trim()}).eq("id",user.id);if(error){toast("Could not save profile: "+error.message);return;}toast("Profile updated.");renderCustomerAccountTab();}
-async function markNotificationRead(id){const {error}=await supabaseClient.from("notifications").update({is_read:true}).eq("id",id);if(error){toast("Could not update notification: "+error.message);return;}renderCustomerAccountTab();}
-async function customerLogout(){await supabaseClient.auth.signOut();accountAuthView("You have signed out.");}
-async function openCustomerAccount(){await renderCustomerAccount();}
 
 document.getElementById("year").textContent=new Date().getFullYear();renderCategories();renderProducts();renderCart();
 loadSupabaseProducts();
@@ -673,9 +485,6 @@ const currentRoute=window.location.pathname.replace(/\/+$/,"");
 if(currentRoute==="/admin"){
   document.body.classList.add("admin-route");
   openAdmin();
-}else if(currentRoute==="/account"){
-  document.body.classList.add("account-route");
-  openCustomerAccount();
 }
 </script>
 </body>
