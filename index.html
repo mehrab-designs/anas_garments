@@ -101,13 +101,35 @@ body.admin-route #adminModal .modalbox {width:min(1100px,100%);max-width:1100px;
 .review-empty{padding:30px;text-align:center;background:var(--paper);border:1px dashed var(--line);color:var(--muted);grid-column:1/-1}
 @media(max-width:650px){.stats-grid{gap:10px;margin-top:28px}.stat-number{font-size:25px}.stat-label{font-size:8px;letter-spacing:.1em}.collection-track span{font-size:10px;padding:0 18px}.collection-track span:after{margin-left:30px}.review-grid{grid-template-columns:repeat(2,1fr);gap:9px}.review-card img{height:190px}}
 
+
+/* Boutique-style visit-us and promise sections */
+.promise-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.promise-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:28px 22px;text-align:center;box-shadow:var(--shadow);min-height:225px}
+.promise-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;background:#4a1025;color:#e6c879;font-size:24px}
+.promise-card h3{font:500 20px "Playfair Display",serif;margin:0 0 12px}
+.promise-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
+.visit-grid{display:grid;grid-template-columns:1.15fr .95fr;gap:28px;align-items:stretch}
+.visit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.visit-card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 15px;text-align:center;box-shadow:var(--shadow)}
+.visit-card .promise-icon{width:46px;height:46px;font-size:20px;margin-bottom:12px}
+.visit-card h3{font:500 17px "Playfair Display",serif;margin:0 0 8px}
+.visit-card p{font-size:11px;line-height:1.7;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.visit-map{min-height:350px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--sand);box-shadow:var(--shadow)}
+.visit-map iframe{width:100%;height:100%;min-height:350px;border:0;display:block}
+.visit-cta{grid-column:1/-1;background:linear-gradient(120deg,#168a55,#2ba66d);border-radius:24px;padding:28px;color:white;text-align:center}
+.visit-cta h3{font:500 29px "Playfair Display",serif;margin:10px 0}
+.visit-cta p{font-size:13px;opacity:.9;margin:0 0 18px}
+.visit-cta .btn{background:white;color:#176c47;border-color:white}
+@media(max-width:900px){.promise-grid{grid-template-columns:repeat(2,1fr)}.visit-grid{grid-template-columns:1fr}.visit-map{min-height:300px}.visit-map iframe{min-height:300px}}
+@media(max-width:650px){.promise-grid{grid-template-columns:1fr 1fr;gap:10px}.promise-card{padding:20px 12px;min-height:205px}.promise-card h3{font-size:17px}.visit-cards{grid-template-columns:1fr}.visit-card{padding:18px}.visit-cta{padding:24px 18px}}
+
 </style>
 </head>
 <body>
 <div class="announcement">A LITTLE ELEGANCE, DELIVERED TO YOUR DOOR · TANDO ADAM, SINDH</div>
 <header class="header"><div class="wrap nav">
   <a class="brand" href="#home"><span class="brandmark">A</span><span class="brandname">Anas Garments<small>Ladies Clothing · Tando Adam</small></span></a>
-  <nav class="navlinks"><a href="#home">Home</a><a href="#collections">Collections</a><a href="#products">Shop All</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <nav class="navlinks"><a href="#home">Home</a><a href="#collections">Collections</a><a href="#products">Shop All</a><a href="#about">Why Us</a><a href="#customer-reviews">Reviews</a><a href="#visit-us">Visit Us</a></nav>
   <div class="navactions"><a class="ownerlink" href="#" onclick="openAdmin();return false">Owner Login</a><button class="iconbtn" aria-label="Shopping cart" onclick="openCart()">🛍 <span id="cartCount">0</span></button><button class="iconbtn mobilemenu" onclick="document.getElementById('products').scrollIntoView()">☰</button></div>
 </div></header>
 <main id="home">
@@ -117,9 +139,10 @@ body.admin-route #adminModal .modalbox {width:min(1100px,100%);max-width:1100px;
 <section class="section" id="products"><div class="wrap"><div class="section-head"><div><div class="eyebrow">The Anas Garments edit</div><h2>Our collection</h2></div><p id="productCount">Explore the latest designs.</p></div><div class="toolbar"><input class="search" id="searchInput" placeholder="Search suits, fabric or product code..." oninput="renderProducts()"><select id="sortSelect" onchange="renderProducts()"><option value="featured">Featured</option><option value="newest">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div><div class="chips" id="categoryChips"></div><div class="products" id="productGrid"></div></div></section>
 <section class="section"><div class="wrap"><div class="banner"><div><div class="eyebrow">A little something special</div><h2>Find a look you'll love.</h2><p>Browse the collection and order directly from the comfort of home.</p></div><a class="btn primary" href="#products">Shop the collection →</a></div></div></section>
 <section class="section" id="customer-reviews"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Kind words from our customers</div><h2>Customer love</h2></div><p>Real feedback shared by our customers.</p></div><div class="review-grid" id="publicReviewGrid"><div class="review-empty">Customer reviews will appear here.</div></div></div></section>
-<section class="section" id="about"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Why shop with us</div><h2>A simpler way to shop</h2></div></div><div class="features"><div class="feature"><b>Curated designs</b><p>Explore a selection of ladies' clothing styles, fabrics and designs. Product details are shown clearly so you can choose confidently.</p></div><div class="feature"><b>Simple ordering</b><p>Choose your favourite design, share your delivery details and submit your order in just a few steps.</p></div><div class="feature"><b>Personal support</b><p>Have a question about a design? Contact the shop through WhatsApp before placing your order.</p></div></div></div></section>
+<section class="section" id="about"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Why shop with us</div><h2>The Anas Garments Promise</h2></div></div><div class="promise-grid"><article class="promise-card"><div class="promise-icon">♢</div><h3>Handpicked Quality</h3><p>Every fabric is personally checked by the owner, with care taken over quality and finishing.</p></article><article class="promise-card"><div class="promise-icon">▣</div><h3>Honest Prices</h3><p>Clear product prices, with no surprise markups at checkout. Confirm availability with the shop.</p></article><article class="promise-card"><div class="promise-icon">✧</div><h3>Always Something New</h3><p>Discover fresh designs and seasonal styles as new pieces arrive in the collection.</p></article><article class="promise-card"><div class="promise-icon">♧</div><h3>City-wide Delivery</h3><p>Ask us about delivery across Tando Adam and nearby areas. Availability is confirmed with your order.</p></article></div></div></section>
+<section class="section" id="visit-us"><div class="wrap"><div class="section-head"><div><div class="eyebrow">We'd love to meet you</div><h2>Visit Us in <i style="color:var(--gold)">Tando Adam</i></h2></div></div><div class="visit-grid"><div class="visit-cards"><article class="visit-card"><div class="promise-icon">⌖</div><h3>Visit the Shop</h3><p>Main Bazaar Road<br>Tando Adam, District Sanghar,<br>Sindh, Pakistan</p></article><article class="visit-card"><div class="promise-icon">☎</div><h3>Call the Owner</h3><p><a href="tel:+923192817516"><strong>0319 2817516</strong></a><br>Available during shop hours</p></article><article class="visit-card"><div class="promise-icon">◷</div><h3>Opening Hours</h3><p>Open Daily: 10:00 AM – 9:00 PM<br>Hours may vary on holidays.</p></article><div class="visit-cta"><div class="promise-icon" style="background:white;color:#168a55">☏</div><h3>Order in One Tap</h3><p>Need help choosing a design? Message the shop directly on WhatsApp.</p><button class="btn" onclick="contactWhatsApp()">Contact on WhatsApp</button></div></div><div class="visit-map"><iframe title="Map showing Tando Adam, Sindh" src="https://maps.google.com/maps?q=Main%20Bazaar%20Road%2C%20Tando%20Adam%2C%20Pakistan&t=&z=14&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div></div></section>
 </main>
-<footer class="footer" id="contact"><div class="wrap"><div class="footergrid"><div><div class="brand"><span class="brandmark">A</span><span class="brandname">Anas Garments<small style="color:#d2c4b7">Ladies Clothing</small></span></div><p>Beautiful ladies' clothing, based in Tando Adam, Sindh, Pakistan.</p></div><div><h3>Explore</h3><p><a href="#products">Shop all</a><br><a href="#collections">Collections</a><br><a href="#about">About us</a></p></div><div><h3>Get in touch</h3><p>Tando Adam, Sindh, Pakistan<br>WhatsApp: +92 314 2853063<br>Delivery: confirm availability at checkout</p></div></div><div class="copyright">© <span id="year"></span> Anas Garments. All rights reserved.</div></div></footer>
+<footer class="footer" id="contact"><div class="wrap"><div class="footergrid"><div><div class="brand"><span class="brandmark">A</span><span class="brandname">Anas Garments<small style="color:#d2c4b7">Ladies Clothing</small></span></div><p>Beautiful ladies' clothing, based in Tando Adam, Sindh, Pakistan.</p></div><div><h3>Explore</h3><p><a href="#products">Shop all</a><br><a href="#collections">Collections</a><br><a href="#about">Why shop with us</a><br><a href="#customer-reviews">Customer reviews</a><br><a href="#visit-us">Visit the shop</a></p></div><div><h3>Get in touch</h3><p>Main Bazaar Road, Tando Adam, District Sanghar, Sindh<br>Phone: 0319 2817516<br>Daily: 10:00 AM – 9:00 PM</p></div></div><div class="copyright">© <span id="year"></span> Anas Garments. All rights reserved.</div></div></footer>
 <button class="floatwa" onclick="contactWhatsApp()">☏ WhatsApp</button>
 <div class="overlay" id="overlay" onclick="closePanels()"></div>
 <aside class="panel" id="cartPanel"><div class="panelhead"><h2 class="serif">Your shopping bag</h2><button class="close" onclick="closePanels()">×</button></div><div class="panelbody" id="cartItems"></div><div class="panelfoot"><div class="totalrow"><span>Subtotal</span><b id="cartSubtotal">Rs. 0</b></div><div class="totalrow"><span>Delivery</span><span>Confirmed by shop</span></div><button class="btn primary" style="width:100%;margin-top:12px" onclick="openCheckout()">Continue to checkout</button></div></aside>
@@ -198,7 +221,7 @@ async function loadSupabaseProducts(){
   }
 }
 
-let shopSettings=load("af_settings",{whatsapp:"923142853063",deliveryNote:"Delivery charges and availability are confirmed by the shop.",adminPin:"1234"});
+let shopSettings=load("af_settings",{whatsapp:"923192817516",deliveryNote:"Delivery charges and availability are confirmed by the shop.",adminPin:"1234"});
 function load(k,fallback){try{let v=JSON.parse(localStorage.getItem(k));return v??fallback}catch(e){return fallback}}
 function save(){localStorage.setItem("af_products",JSON.stringify(products));localStorage.setItem("af_cart",JSON.stringify(cart));localStorage.setItem("af_orders",JSON.stringify(orders));localStorage.setItem("af_settings",JSON.stringify(shopSettings))}
 function money(n){return "Rs. "+Number(n||0).toLocaleString("en-PK")}
@@ -277,7 +300,7 @@ Please confirm this order.`;
     submitButton.disabled=false;submitButton.textContent="Place order";
   }
 }
-function waUrl(message){let n=(shopSettings.whatsapp||"923142853063").replace(/\D/g,"");if(!n){toast("Shop WhatsApp number has not been configured yet.");return null}return "https://wa.me/"+n+"?text="+encodeURIComponent(message)}
+function waUrl(message){let n=(shopSettings.whatsapp||"923192817516").replace(/\D/g,"");if(!n){toast("Shop WhatsApp number has not been configured yet.");return null}return "https://wa.me/"+n+"?text="+encodeURIComponent(message)}
 function contactWhatsApp(){let url=waUrl("Assalam-o-Alaikum, I would like to ask about your ladies clothing collection.");if(url)window.open(url,"_blank")}
 function orderSingleWhatsApp(id){let p=products.find(x=>x.id===id);if(!p)return;let url=waUrl(`Assalam-o-Alaikum, I am interested in ${p.name} (Code: ${p.id}), price ${money(p.price)}. Please confirm availability.`);if(url)window.open(url,"_blank")}
 function sendOrderWhatsApp(o){let msg=`New website order ${o.id}\nName: ${o.name}\nPhone: ${o.phone}\nCity: ${o.city}\nAddress: ${o.address}\nPayment: ${o.payment}\nItems:\n${o.items.map(i=>`${i.name} x${i.qty} - ${money(i.price*i.qty)}`).join("\n")}\nTotal: ${money(o.total)}\nNotes: ${o.notes||"None"}`;let url=waUrl(msg);if(url)window.open(url,"_blank")}
